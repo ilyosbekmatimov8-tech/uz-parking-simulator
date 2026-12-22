@@ -26,6 +26,51 @@ for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.0
 for(let x=-210;x<=210;x+=60)for(let z=-210;z<=210;z+=60){if(Math.abs(x)>180||Math.abs(z)>180)continue;const bx=x+30,bz=z+30;box(scene,bx,.05,bz,42,.2,42,mat(0x999d9b));const h=12+((Math.abs(x*3+z*7)%5)*5);const colors=[0xc8bba7,0xaab8bc,0xd1c7b5,0x9ca6a6,0xb9a0a0];box(scene,bx,h/2,bz,24,h,24,mat(colors[Math.abs(x+z)%5]));for(let yy=3;yy<h-1;yy+=3)for(let xx=-8;xx<=8;xx+=5){box(scene,bx+xx,yy,bz+12.08,2.3,1.5,.08,glass);box(scene,bx+12.08,yy,bz+xx, .08,1.5,2.3,glass)}box(scene,bx,h+.35,bz,7,.7,7,mat(0x626e73));}
 function tree(x,z){const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3,8),mat(0x68482d));trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new T.Mesh(new T.SphereGeometry(2.2,10,8),treeMat);crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
 for(let x=-205;x<=205;x+=15)for(let z of [-205,-145,-85,-25,35,95,155,205])tree(x,z);
+// Real-city details: paved sidewalks, curbs, zebra crossings, lamps and traffic signals
+const pavement=mat(0xaaa9a0,.95),curb=mat(0xd7d4c9,.9),stripe=mat(0xf4f2e8,.85),lampMetal=mat(0x343c43,.5,.65),lampGlow=new T.MeshStandardMaterial({color:0xffedbd,emissive:0xffd98a,emissiveIntensity:1.1}),signalRed=new T.MeshStandardMaterial({color:0x8b1515,emissive:0xff1616,emissiveIntensity:.65}),signalYellow=new T.MeshStandardMaterial({color:0x887019,emissive:0xffc51b,emissiveIntensity:.5}),signalGreen=new T.MeshStandardMaterial({color:0x145b35,emissive:0x13e66c,emissiveIntensity:.55});
+for(const v of roadLines){
+ box(scene,v-9.1,.015,0,2.4,.09,430,pavement);box(scene,v+9.1,.015,0,2.4,.09,430,pavement);
+ box(scene,0,.015,v-9.1,430,.09,2.4,pavement);box(scene,0,.015,v+9.1,430,.09,2.4,pavement);
+ for(const side of [-1,1]){box(scene,v+side*7.85,.07,0,.22,.16,430,curb);box(scene,0,.07,v+side*7.85,430,.16,.22,curb)}
+}
+// Zebra crossings at every major junction
+for(const x of roadLines)for(const z of roadLines){
+ for(let k=0;k<8;k++){
+  const q=-5.2+k*1.48;
+  box(scene,x+q,.035,z-5.35,.82,.035,3.2,stripe);
+  box(scene,x+q,.035,z+5.35,.82,.035,3.2,stripe);
+  box(scene,x-5.35,.035,z+q,3.2,.035,.82,stripe);
+  box(scene,x+5.35,.035,z+q,3.2,.035,.82,stripe);
+ }
+}
+// Streetlights with curved-looking outreach arms and glowing lamps
+function streetLamp(x,z,rot=0){
+ const g=new T.Group();const pole=new T.Mesh(new T.CylinderGeometry(.09,.14,6.4,10),lampMetal);pole.position.y=3.2;g.add(pole);
+ const arm=box(g,.72,6.15,0,1.55,.1,.12,lampMetal);arm.rotation.z=-.12;
+ const head=box(g,1.38,6.02,0,.62,.16,.38,lampMetal);const bulb=box(g,1.38,5.91,0,.42,.035,.25,lampGlow);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+}
+for(let x=-180;x<=180;x+=30)for(const side of [-1,1]){streetLamp(x,side*11.2,0);streetLamp(side*11.2,x,Math.PI/2)}
+// Traffic signal assemblies at key intersections
+function trafficSignal(x,z,rot=0){
+ const g=new T.Group();const post=new T.Mesh(new T.CylinderGeometry(.09,.12,4.4,10),lampMetal);post.position.y=2.2;g.add(post);
+ box(g,0,4.45,0,.62,1.45,.42,dark);
+ for(let j=0;j<3;j++){const m=[signalRed,signalYellow,signalGreen][j];const l=new T.Mesh(new T.SphereGeometry(.17,12,10),m);l.position.set(0,4.88-j*.43,.225);g.add(l)}
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+}
+for(const v of [-120,0,120]){trafficSignal(v-9, -9,0);trafficSignal(v+9,9,Math.PI);trafficSignal(-9,v+9,Math.PI/2);trafficSignal(9,v-9,-Math.PI/2)}
+// Rooftop equipment and shopfront signs add scale and recognizable city detail
+const signMats=[mat(0x176b87,.45),mat(0x9a342e,.45),mat(0x246343,.45),mat(0xb47b22,.45)];
+let signIndex=0;
+for(let x=-150;x<=150;x+=60)for(let z=-150;z<=150;z+=60){
+ const bx=x+30,bz=z+30,h=12+((Math.abs(x*3+z*7)%5)*5);
+ box(scene,bx,h+.9,bz,4,.8,4,mat(0x737b80,.8));
+ box(scene,bx,h+1.35,bz,2.6,.08,2.6,mat(0x454b50,.8));
+ // ground-floor shop fascia facing the nearest road
+ box(scene,bx,2.15,bz+12.18,8,1.0,.22,signMats[signIndex++%signMats.length]);
+ box(scene,bx,1.05,bz+12.2,7,1.7,.09,glass);
+}
+
 // Simple car model with headlights, glass, wheels
 const colors=[0x168bd0,0x3d4a58,0x9c263b,0xffbd28],names=['Cobalt','Gentra','Malibu','Sport'];
 function makeCar(i){
