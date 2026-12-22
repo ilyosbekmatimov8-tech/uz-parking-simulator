@@ -56,7 +56,7 @@ function makeShop(x,z,w,d,style){
  const g=new T.Group(),fac=facadeMats[(style+1)%facadeMats.length];
  box(g,0,2.4,0,w,4.8,d,fac);
  box(g,0,2.5,d/2+.06,w*.84,2.8,.1,glass);
- box(g,0,4.1,d/2+.13,w*.9,.65,.18,citySignMats[style%signMats.length]);
+ box(g,0,4.1,d/2+.13,w*.9,.65,.18,citySignMats[style%citySignMats.length]);
  box(g,0,.12,0,w+.3,.24,d+.3,cityCurb);
  g.position.set(x,0,z);scene.add(g);
 }
