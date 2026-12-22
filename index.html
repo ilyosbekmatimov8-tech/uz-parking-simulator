@@ -2,95 +2,93 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>UZ Parking Simulator</title>
+<title>Car Parking 3D — Uzbekistan</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;font-family:Arial,sans-serif;color:#fff}canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.glass{background:#101b2be8;border:1px solid #ffffff2b;border-radius:14px;padding:10px 14px;box-shadow:0 8px 25px #0005;backdrop-filter:blur(8px)}.brand{font-weight:900;letter-spacing:1px}.sub{font-size:11px;color:#9eb5c8;margin-top:4px}.stats{display:flex;gap:8px}.stat{min-width:82px;text-align:center}.stat b{display:block;font-size:19px;color:#ffd36a;margin-top:3px}.topright{display:flex;gap:8px;pointer-events:auto}button,select{border:1px solid #ffffff35;border-radius:10px;background:#172a3d;color:#fff;padding:10px 12px;font-weight:700;font-size:13px}button:active{transform:scale(.96)}#garage{position:fixed;right:12px;top:88px;pointer-events:auto}#hint{position:fixed;left:12px;top:88px;max-width:220px;font-size:12px;line-height:1.5}#message{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);display:none;text-align:center;min-width:250px;font-size:19px}#message small{display:block;color:#b8ccdc;font-size:12px;margin-top:8px}#touch{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 16px;pointer-events:none}.cluster{display:flex;gap:9px;pointer-events:auto}.cluster button{width:58px;height:58px;border-radius:18px;font-size:20px;background:#142a40eF;touch-action:none}.cluster .pedal{height:66px;width:70px;font-size:12px;background:#145a49ed}.cluster .brake{background:#783b35ed}#reset{background:#d49b34;color:#151515}#mute{background:#24384a}
-@media(min-width:800px){#touch{opacity:.72}.cluster button{width:54px;height:54px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;align-items:flex-start}.panel{background:#101b2be8;border:1px solid #ffffff25;border-radius:14px;padding:10px 13px;box-shadow:0 6px 22px #0005;backdrop-filter:blur(9px)}.brand{font-weight:900;letter-spacing:1px}.muted{font-size:11px;color:#a9bdce;margin-top:4px}.stats{display:flex;gap:7px}.stat{text-align:center;min-width:74px;font-size:10px;color:#b6c8d8}.stat b{display:block;font-size:19px;color:#ffd36a;margin-top:3px}.actions{display:flex;gap:7px;pointer-events:auto}button,select{border:1px solid #ffffff35;border-radius:10px;background:#1c3045;color:white;padding:10px 12px;font-weight:bold;font-size:13px}button:active{transform:scale(.96)}#mission{position:fixed;left:12px;top:90px;max-width:230px;font-size:12px;line-height:1.5}#garage{position:fixed;right:12px;top:90px;pointer-events:auto}#notice{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);display:none;text-align:center;min-width:260px;font-weight:bold;font-size:20px}#notice small{display:block;color:#b9cbd9;font-size:12px;margin:8px 0 14px;font-weight:normal}#controls{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}.group{display:flex;gap:9px;pointer-events:auto}.control{width:58px;height:58px;border-radius:17px;font-size:20px;background:#122a40eF;touch-action:none;user-select:none}.pedal{width:70px;height:66px;font-size:12px;background:#12604ceF}.brake{background:#853d38ef}.hint{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);font-size:11px;color:#d5e2ed;background:#101b2bd9;padding:7px 11px;border-radius:20px;white-space:nowrap}#speedbox{position:fixed;right:14px;bottom:105px;text-align:right;pointer-events:none}#speed{font-size:30px;font-weight:900;color:#fff}#gear{font-size:11px;color:#a9bdce}@media(min-width:800px){.control{width:55px;height:55px}.hint{bottom:24px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div class="hud"><div class="glass"><div class="brand">🇺🇿 UZ PARKING</div><div class="sub">CITY DRIVE • PARKING CHALLENGE</div></div><div class="stats"><div class="glass stat">BALL<b id="score">0</b></div><div class="glass stat">BOSQICH<b id="level">1/5</b></div></div><div class="topright"><button id="mute">🔊</button><button id="reset">↻ Qayta</button></div></div>
-<div id="hint" class="glass">Vazifa: yashil parkovka joyiga kirib, mashinani to‘xtat. Klaviatura: WASD yoki strelkalar. SPACE — tormoz.</div>
-<div id="garage" class="glass">🚘 <select id="cars"><option value="0">Cobalt</option><option value="1">Gentra</option><option value="2">Malibu</option></select></div>
-<div id="message" class="glass">AJOYIB! 🎉<small>Parkovka muvaffaqiyatli bajarildi.</small><button id="next" style="margin-top:12px">Keyingi bosqich →</button></div>
-<div id="touch"><div class="cluster"><button data-key="left">◀</button><button data-key="right">▶</button></div><div class="cluster"><button class="pedal brake" data-key="brake">TORMOZ</button><button class="pedal" data-key="forward">GAZ ▲</button></div></div>
+<div id="game"></div>
+<div class="hud">
+ <div class="panel"><div class="brand">🚘 CAR PARKING 3D</div><div class="muted">CITY DRIVE • PARKING SIMULATOR</div></div>
+ <div class="stats"><div class="panel stat">BALL<b id="score">0</b></div><div class="panel stat">LEVEL<b id="level">1/5</b></div></div>
+ <div class="actions"><button id="camera">📷 Kamera</button><button id="reset">↻</button></div>
+</div>
+<div id="mission" class="panel">🎯 **VAZIFA**<br>Yashil belgilangan joyga ehtiyotkorlik bilan bor va mashinani to‘xtat.</div>
+<div id="garage" class="panel">🚗 <select id="cars"><option value="0">Cobalt</option><option value="1">Gentra</option><option value="2">Malibu</option></select></div>
+<div id="notice" class="panel">AJOYIB! 🎉<small>Parkovka muvaffaqiyatli bajarildi.</small><button id="next">Keyingi bosqich →</button></div>
+<div id="speedbox"><div id="speed">0</div><div id="gear">KM/H · D</div></div>
+<div class="hint">WASD / ⬅⬆⬇➡ boshqaruv • C — kamera • Space — tormoz</div>
+<div id="controls">
+ <div class="group"><button class="control" data-key="left">◀</button><button class="control" data-key="right">▶</button></div>
+ <div class="group"><button class="control pedal brake" data-key="brake">TORMOZ</button><button class="control pedal" data-key="gas">GAZ ▲</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W=900,H=600,scale=1,ox=0,oy=0;
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;scale=Math.min(canvas.width/W,canvas.height/H);ox=(canvas.width-W*scale)/2;oy=(canvas.height-H*scale)/2;ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-const keys={},colors=['#168bd2','#303b49','#a52b3c'];let color=0,score=0,level=1,speed=0,angle=0,won=false,muted=false;
-const car={x:210,y:430};const pads=[{x:700,y:145,a:0},{x:700,y:445,a:Math.PI},{x:470,y:145,a:0},{x:470,y:445,a:Math.PI},{x:700,y:300,a:Math.PI/2}];
-let target=pads[0];let traffic=[{x:100,y:270,v:1.1,c:'#e9e6dc',a:Math.PI/2},{x:790,y:270,v:-1.25,c:'#c84c3e',a:-Math.PI/2},{x:350,y:95,v:.8,c:'#e2b84d',a:Math.PI/2}];
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function rounded(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function drawCar(x,y,a,c,player=false){
-ctx.save();ctx.translate(x,y);ctx.rotate(a);
-// soft ground shadow
-ctx.fillStyle='#07101888';ctx.beginPath();ctx.ellipse(2,5,31,19,0,0,Math.PI*2);ctx.fill();
-// wheels with rubber + alloy hubs
-for(const wx of [-17,17])for(const wy of [-16,16]){
- rounded(wx-6,wy-3,12,7,3,'#10151a');
- ctx.fillStyle='#7d8990';ctx.beginPath();ctx.arc(wx,wy,2.2,0,Math.PI*2);ctx.fill();
+(()=> {
+if(!window.THREE){document.getElementById('mission').textContent='3D kutubxona yuklanmadi. Internet aloqasini tekshiring.';return;}
+const THREE=window.THREE, host=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9d0);scene.fog=new THREE.Fog(0x91b9d0,65,155);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f4ff,0x53634d,1.25));
+const sun=new THREE.DirectionalLight(0xfff1d5,1.35);sun.position.set(-35,60,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const asphalt=mat(0x343d45), concrete=mat(0x9ca7a5), white=mat(0xf0edda), yellow=mat(0xf0c44d), green=mat(0x36e17a,.65), dark=mat(0x18232b), glass=mat(0x31566a,.22,.25);
+function box(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x6f866e));ground.rotation.x=-Math.PI/2;ground.position.y=-.13;ground.receiveShadow=true;scene.add(ground);
+box(scene,0,-.02,0,100,.18,92,asphalt);
+// sidewalks and parking zone
+for(const z of [-47,47])box(scene,0,.04,z,105,.22,4,concrete);
+for(let i=-4;i<=4;i++){box(scene,i*9,.08,-9,.13,.025,14,white);box(scene,i*9,.08,9,.13,.025,14,white);}
+for(let x=-42;x<=42;x+=6){box(scene,x,.09,-24,.12,.03,15,white);box(scene,x,.09,24,.12,.03,15,white);}
+box(scene,0,.1,0,100,.025,.16,yellow);
+// street lamps
+for(let x=-44;x<=44;x+=22)for(let z of [-39,39]){box(scene,x,3,z,.22,6,.22,dark);const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.5,.15,.5),yellow);lamp.position.set(x,6,z);scene.add(lamp);}
+// perimeter buildings
+for(let i=0;i<10;i++){const x=-48+i*10.7;const h=8+(i%4)*3;const b=box(scene,x,h/2+0.2,-57,8,h,10,mat([0xb9a995,0x9aadb3,0xb7a2a0,0xc4bda7][i%4]));for(let wy=2;wy<h-1;wy+=2.7)for(let wx=-2.5;wx<=2.5;wx+=2.5)box(scene,x+wx,wy,-51.85,.9,1.1,.08,glass);}
+function makeCar(color,model){const root=new THREE.Group();const body=mat(color,.28,.45), trim=mat(0x111820), chrome=mat(0xaab8c0,.25,.8);
+box(root,0,.75,0,2.05,.62,4.25,body);
+const cabin=box(root,0,1.28,-.18,1.72,.72,2.25,glass);cabin.castShadow=true;
+box(root,0,1.66,-.22,1.55,.08,1.85,body);
+box(root,0,.48,2.12,1.65,.18,.12,trim);box(root,0,.48,-2.12,1.65,.18,.12,trim);
+for(const x of [-.78,.78]){box(root,x,.83,2.13,.35,.18,.08,mat(0xfff0bd));box(root,x,.83,-2.14,.35,.18,.08,mat(0xd94138));}
+const wheels=[];for(const x of [-1.02,1.02])for(const z of [-1.38,1.38]){const pivot=new THREE.Group();pivot.position.set(x,.48,z);root.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,24),trim);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.26,16),chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,front:z>0});}
+for(const x of [-.98,.98]){const mirror=box(root,x,1.12,.72,.16,.18,.32,body);mirror.rotation.y=x<0?-.2:.2;}
+const plate=box(root,0,.65,2.2,.72,.23,.035,white);root.userData={wheels,body,model};return root;}
+const colors=[0x147ec1,0x343e49,0x8d2636], names=['Cobalt','Gentra','Malibu'];let car=makeCar(colors[0],0);scene.add(car);car.position.set(0,0,18);
+const pads=[{x:0,z:-29,rot:0},{x:12,z:-29,rot:0},{x:-12,z:-29,rot:0},{x:24,z:-29,rot:0},{x:-24,z:-29,rot:0}];let level=0,score=0,target;
+function makeTarget(){if(target)scene.remove(target);const p=pads[level];target=new THREE.Group();const pad=new THREE.Mesh(new THREE.PlaneGeometry(3.5,6.2),new THREE.MeshBasicMaterial({color:0x21e879,transparent:true,opacity:.24,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.position.y=.12;target.add(pad);for(const x of [-1.75,1.75]){const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.04,6.2),green);line.position.set(x,.16,0);target.add(line);}for(const z of [-3.1,3.1]){const line=new THREE.Mesh(new THREE.BoxGeometry(3.5,.04,.12),green);line.position.set(0,.16,z);target.add(line);}target.position.set(p.x,0,p.z);target.rotation.y=p.rot;scene.add(target);}
+makeTarget();
+// parking cones and barriers
+function cone(x,z){const c=new THREE.Mesh(new THREE.ConeGeometry(.42,1.15,16),mat(0xff762e));c.position.set(x,.58,z);c.castShadow=true;scene.add(c);box(scene,x,.12,z,.85,.2,.85,mat(0x242c32));}
+for(let z=-35;z<=35;z+=10){cone(-34,z);cone(34,z);}
+for(let x=-25;x<=25;x+=10){box(scene,x,.55,-42,4,1.1,.45,mat(0xd3a34b));}
+let speed=0,steer=0,camMode=0,won=false;const keys={};
+function reset(){car.position.set(0,0,18);car.rotation.y=0;speed=0;steer=0;won=false;document.getElementById('notice').style.display='none';}
+function changeCar(i){scene.remove(car);car=makeCar(colors[i],i);scene.add(car);reset();}
+function update(dt){const forward=keys.w||keys.arrowup||keys.gas,back=keys.s||keys.arrowdown||keys.brake,left=keys.a||keys.arrowleft||keys.left,right=keys.d||keys.arrowright||keys.right;
+if(forward)speed=Math.min(17,speed+dt*8.5);else if(back)speed=Math.max(-7,speed-dt*12);else speed*=Math.pow(.975,dt*60);
+if(keys[' ']||keys.brake)speed*=Math.pow(.82,dt*60);
+const steerInput=(right?1:0)-(left?1:0);steer+=(steerInput-steer)*Math.min(1,dt*7);
+car.rotation.y+=steer*dt*(.55+Math.min(Math.abs(speed),12)*.045)*(speed<-.1?-1:1);
+car.position.x+=Math.sin(car.rotation.y)*speed*dt;car.position.z-=Math.cos(car.rotation.y)*speed*dt;
+car.position.x=Math.max(-46,Math.min(46,car.position.x));car.position.z=Math.max(-43,Math.min(43,car.position.z));
+car.userData.wheels.forEach(w=>{w.pivot.rotation.x+=speed*dt*2.3;if(w.front)w.pivot.rotation.y=steer*.38;});
+const p=pads[level],dist=Math.hypot(car.position.x-p.x,car.position.z-p.z),diff=Math.atan2(Math.sin(car.rotation.y-p.rot),Math.cos(car.rotation.y-p.rot));
+if(!won&&dist<2.1&&Math.abs(speed)<.65&&Math.abs(diff)<.35){won=true;score+=100;document.getElementById('score').textContent=score;document.getElementById('notice').style.display='block';}
+document.getElementById('speed').textContent=Math.round(Math.abs(speed)*5.2);document.getElementById('gear').textContent='KM/H · '+(speed<-.2?'R':speed<.2?'N':'D');
 }
-// body silhouette
-ctx.beginPath();ctx.moveTo(-25,-10);ctx.quadraticCurveTo(-24,-15,-16,-16);ctx.lineTo(13,-16);ctx.quadraticCurveTo(24,-15,27,-8);ctx.lineTo(29,0);ctx.lineTo(27,9);ctx.quadraticCurveTo(24,15,13,16);ctx.lineTo(-16,16);ctx.quadraticCurveTo(-24,15,-25,10);ctx.lineTo(-28,0);ctx.closePath();
-ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#07121caa';ctx.lineWidth=1.4;ctx.stroke();
-// body highlight and lower trim
-ctx.beginPath();ctx.moveTo(-18,-12);ctx.quadraticCurveTo(0,-15,20,-10);ctx.strokeStyle='#ffffff65';ctx.lineWidth=2;ctx.stroke();
-ctx.beginPath();ctx.moveTo(-18,13);ctx.lineTo(18,13);ctx.strokeStyle='#10182088';ctx.lineWidth=1.5;ctx.stroke();
-// windshield and rear glass
-ctx.beginPath();ctx.moveTo(8,-12);ctx.lineTo(17,-10);ctx.lineTo(20,-6);ctx.lineTo(20,6);ctx.lineTo(17,10);ctx.lineTo(8,12);ctx.closePath();ctx.fillStyle='#8fc6dc';ctx.fill();ctx.strokeStyle='#d9f4ff88';ctx.lineWidth=1;ctx.stroke();
-ctx.beginPath();ctx.moveTo(-17,-9);ctx.lineTo(-7,-12);ctx.lineTo(-4,-11);ctx.lineTo(-4,11);ctx.lineTo(-7,12);ctx.lineTo(-17,9);ctx.quadraticCurveTo(-20,0,-17,-9);ctx.fillStyle='#47788e';ctx.fill();ctx.strokeStyle='#c9e8f455';ctx.stroke();
-// roof panel
-ctx.beginPath();ctx.moveTo(-3,-11);ctx.lineTo(7,-11);ctx.lineTo(10,-8);ctx.lineTo(10,8);ctx.lineTo(7,11);ctx.lineTo(-3,11);ctx.closePath();ctx.fillStyle='#1d3545';ctx.fill();ctx.strokeStyle='#ffffff35';ctx.stroke();
-ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,9);ctx.strokeStyle='#b6d6e2aa';ctx.lineWidth=1;ctx.stroke();
-// mirrors
-rounded(-7,-19,7,4,2,c);rounded(-7,15,7,4,2,c);
-// lights, grille and number plate
-rounded(24,-9,4,6,2,'#fff1bd');rounded(24,3,4,6,2,'#fff1bd');
-rounded(-27,-9,3,6,1,'#d9433d');rounded(-27,3,3,6,1,'#d9433d');
-rounded(27,-4,2,8,1,'#18232b');rounded(-28,-4,2,8,1,'#18232b');
-ctx.fillStyle='#e6edf0';ctx.fillRect(21,-3,2,6);
-ctx.fillStyle='#111820';ctx.fillRect(-22,-2,2,4);
-if(player){ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(-31,-20,62,40);ctx.setLineDash([])}
-ctx.restore();
-}
-function world(){
-ctx.fillStyle='#6d806d';ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#7d8c96';ctx.fillRect(0,0,W,68);ctx.fillRect(0,532,W,68);
-ctx.fillStyle='#39434c';ctx.fillRect(0,68,W,464);
-ctx.fillStyle='#e9dfb6';for(let x=15;x<W;x+=65){ctx.fillRect(x,292,34,4)}
-// sidewalks and parking lanes
-ctx.fillStyle='#aab1ad';ctx.fillRect(0,65,W,8);ctx.fillRect(0,527,W,8);
-for(let i=0;i<5;i++){let y=105+i*83;ctx.strokeStyle='#e9e8d9';ctx.lineWidth=3;ctx.strokeRect(600,y,88,70);ctx.strokeRect(704,y,88,70)}
-// decorative buildings
-for(let i=0;i<6;i++){let x=25+i*145;rounded(x,12,105,42,6,['#c7b49a','#a7b8bd','#b7a1a0'][i%3]);ctx.fillStyle='#526b78';for(let j=0;j<4;j++)ctx.fillRect(x+10+j*23,22,12,12)}
-// trees
-for(let i=0;i<8;i++){let x=40+i*115;ctx.fillStyle='#554632';ctx.fillRect(x-3,76,6,16);ctx.fillStyle='#387a4e';ctx.beginPath();ctx.arc(x,77,13,0,Math.PI*2);ctx.fill()}
-ctx.fillStyle='#d9d7c7';ctx.font='bold 12px Arial';ctx.fillText('PARKING • CITY CENTER',18,510);
-}
-function drawTarget(){ctx.save();ctx.translate(target.x,target.y);ctx.rotate(target.a);ctx.fillStyle='#39e07838';ctx.strokeStyle='#54f18d';ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.fillRect(-34,-24,68,48);ctx.strokeRect(-34,-24,68,48);ctx.setLineDash([]);ctx.fillStyle='#a9ffc5';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('P',0,5);ctx.restore()}
-function update(dt){let forward=keys.w||keys.arrowup||keys.forward,back=keys.s||keys.arrowdown||keys.brake,left=keys.a||keys.arrowleft||keys.left,right=keys.d||keys.arrowright||keys.right;
-if(forward)speed=clamp(speed+dt*150,-65,170);else if(back)speed=clamp(speed-dt*230,-65,170);else speed*=Math.pow(.985,dt*60);
-if(left)angle-=dt*(.9+Math.abs(speed)*.008)*(speed<0?-1:1);if(right)angle+=dt*(.9+Math.abs(speed)*.008)*(speed<0?-1:1);
-car.x+=Math.sin(angle)*speed*dt;car.y-=Math.cos(angle)*speed*dt;car.x=clamp(car.x,35,865);car.y=clamp(car.y,90,510);
-traffic.forEach(t=>{t.y+=t.v*60*dt;if(t.y<95||t.y>505)t.v*=-1});
-const dx=car.x-target.x,dy=car.y-target.y,angleDiff=Math.atan2(Math.sin(angle-target.a),Math.cos(angle-target.a));
-if(!won&&Math.hypot(dx,dy)<22&&Math.abs(speed)<17&&Math.abs(angleDiff)<.45){won=true;score+=100;document.getElementById('score').textContent=score;document.getElementById('message').style.display='block'}
-}
-function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101923';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,scale,ox,oy);world();drawTarget();traffic.forEach(t=>drawCar(t.x,t.y,t.a,t.c));drawCar(car.x,car.y,angle,colors[color],true);
-ctx.fillStyle='#ffffffaa';ctx.font='12px Arial';ctx.fillText('TEZLIK: '+Math.round(Math.abs(speed)*.65)+' km/soat',18,565);
-}
-let last=0;function loop(ts){let dt=Math.min((ts-last)/1000||0,.035);last=ts;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-function reset(){car.x=210;car.y=430;angle=0;speed=0;won=false;document.getElementById('message').style.display='none'}
-document.getElementById('reset').onclick=reset;document.getElementById('next').onclick=()=>{if(level<5){level++;target=pads[level-1];document.getElementById('level').textContent=level+'/5';reset()}else{level=1;score=0;document.getElementById('score').textContent='0';target=pads[0];document.getElementById('level').textContent='1/5';reset()}};
-document.getElementById('cars').onchange=e=>color=+e.target.value;
-document.getElementById('mute').onclick=()=>{muted=!muted;document.getElementById('mute').textContent=muted?'🔇':'🔊'};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()},{passive:false});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,up))});
+const camPos=new THREE.Vector3(),look=new THREE.Vector3();
+function render(){const behind=camMode===0?new THREE.Vector3(0,5.3,10.5):new THREE.Vector3(0,19,9);behind.applyAxisAngle(new THREE.Vector3(0,1,0),car.rotation.y);camPos.copy(car.position).add(behind);camera.position.lerp(camPos,.11);look.copy(car.position);look.y+=.9;camera.lookAt(look);renderer.render(scene,camera);}
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+document.getElementById('reset').onclick=reset;document.getElementById('camera').onclick=()=>camMode=1-camMode;document.getElementById('cars').onchange=e=>changeCar(+e.target.value);
+document.getElementById('next').onclick=()=>{level=(level+1)%pads.length;document.getElementById('level').textContent=(level+1)+'/5';makeTarget();reset();};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='c')camMode=1-camMode;},{passive:false});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;};const up=e=>{e.preventDefault();keys[k]=false;};b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,up));});
+addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 })();
 </script>
 </body></html>
