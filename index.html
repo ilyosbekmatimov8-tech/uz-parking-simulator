@@ -68,6 +68,13 @@ function makePark(x,z){
  for(let a=-12;a<=12;a+=8)for(let b=-12;b<=12;b+=8)if(Math.abs(a)+Math.abs(b)>8)tree(x+a,z+b);
  const fountain=new T.Mesh(new T.CylinderGeometry(2.3,2.8,.45,24),mat(0x8caaa9,.25));fountain.position.set(x,.32,z);scene.add(fountain);
  const water=new T.Mesh(new T.CircleGeometry(1.9,24),mat(0x398da8,.18,.3));water.rotation.x=-Math.PI/2;water.position.set(x,.57,z);scene.add(water);
+ // Four simple park benches around the walking paths
+ for(const side of [-1,1]){
+  const bx=x+side*7,bz=z+7;
+  box(scene,bx,.58,bz,2.5,.16,.62,mat(0x795536,.9));
+  box(scene,bx,.92,bz-.22,2.5,.65,.14,mat(0x795536,.9));
+  for(const leg of [-.9,.9])box(scene,bx+leg,.29,bz,.13,.55,.13,cityMetal);
+ }
 }
 for(let x=-210;x<=150;x+=60)for(let z=-210;z<=150;z+=60){
  const cx=x+30,cz=z+30,seed=Math.abs(x*13+z*7),kind=seed%7;
@@ -117,6 +124,22 @@ function streetLamp(x,z,rot=0){
  g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
 }
 for(let x=-180;x<=180;x+=30)for(const side of [-1,1]){streetLamp(x,side*11.2,0);streetLamp(side*11.2,x,Math.PI/2)}
+// A few recognizable bus stops make the streets feel lived-in without overloading the scene
+function makeBusStop(x,z,rot=0){
+ const g=new T.Group(),frame=cityMetal,roof=mat(0x263f50,.55,.25),seat=mat(0x8a6845,.9);
+ box(g,0,2.55,0,5.2,.18,2.0,roof);
+ for(const px of [-2.35,2.35])for(const pz of [-.78,.78])box(g,px,1.25,pz,.12,2.5,.12,frame);
+ box(g,1.15,1.25,-.72,2.25,2.1,.045,glass);
+ box(g,-.55,.68,.35,2.2,.16,.55,seat);
+ box(g,-.55,.96,.08,2.2,.48,.12,seat);
+ box(g,-2.45,1.25,0,.12,2.5,.12,frame);
+ box(g,-2.45,2.05,0,.08,.08,1.5,cityStripe);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+}
+makeBusStop(-30,11.8,0);
+makeBusStop(90,-11.8,Math.PI);
+makeBusStop(11.8,90,Math.PI/2);
+makeBusStop(-11.8,-150,-Math.PI/2);
 // Traffic signal assemblies at key intersections
 function trafficSignal(x,z,rot=0){
  const g=new T.Group();const post=new T.Mesh(new T.CylinderGeometry(.09,.12,4.4,10),lampMetal);post.position.y=2.2;g.add(post);
