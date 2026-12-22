@@ -14,60 +14,80 @@
 <script>
 (()=>{if(!window.THREE){document.getElementById('mission').textContent='3D kutubxona yuklanmadi. Internetni tekshiring.';return}
 const T=THREE,host=document.getElementById('game'),scene=new T.Scene();scene.background=new T.Color(0x9bc6df);scene.fog=new T.Fog(0x9bc6df,130,430);
-const cam=new T.PerspectiveCamera(66,innerWidth/innerHeight,.1,900),renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;host.appendChild(renderer.domElement);
+const cam=new T.PerspectiveCamera(66,innerWidth/innerHeight,.1,900),renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;host.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xeaf6ff,0x53614a,1.35));const sun=new T.DirectionalLight(0xffedcf,1.45);sun.position.set(-100,150,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const asphalt=mat(0x303943),grass=mat(0x68885c),white=mat(0xf4f0dc),glass=mat(0x31566b,.22,.15),dark=mat(0x151a20),treeMat=mat(0x39784b);
+const asphalt=mat(0x252c34,.96),grass=mat(0x587d50,1),white=mat(0xf4f0dc),glass=mat(0x31566b,.22,.15),dark=mat(0x151a20),treeMat=mat(0x39784b);
 function box(p,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 const floor=new T.Mesh(new T.PlaneGeometry(900,900),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.22;floor.receiveShadow=true;scene.add(floor);
 // Grid-based city: wide asphalt streets, sidewalks, crosswalks, buildings, parks
 const roadLines=[-180,-120,-60,0,60,120,180];
-for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.055,v,430,.12,15,asphalt);for(let n=-200;n<=200;n+=12){box(scene,v,.012,n, .18,.025,5,white);box(scene,n,.012,v,5,.025,.18,white)}}
+for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.055,v,430,.12,15,asphalt);box(scene,v-6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,v+6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,0,.015,v-6.7,430,.025,.12,mat(0xd6d9d4));box(scene,0,.015,v+6.7,430,.025,.12,mat(0xd6d9d4));for(let n=-200;n<=200;n+=12){box(scene,v,.012,n, .18,.025,5,white);box(scene,n,.012,v,5,.025,.18,white)}}
 for(let x=-210;x<=210;x+=60)for(let z=-210;z<=210;z+=60){if(Math.abs(x)>180||Math.abs(z)>180)continue;const bx=x+30,bz=z+30;box(scene,bx,.05,bz,42,.2,42,mat(0x999d9b));const h=12+((Math.abs(x*3+z*7)%5)*5);const colors=[0xc8bba7,0xaab8bc,0xd1c7b5,0x9ca6a6,0xb9a0a0];box(scene,bx,h/2,bz,24,h,24,mat(colors[Math.abs(x+z)%5]));for(let yy=3;yy<h-1;yy+=3)for(let xx=-8;xx<=8;xx+=5){box(scene,bx+xx,yy,bz+12.08,2.3,1.5,.08,glass);box(scene,bx+12.08,yy,bz+xx, .08,1.5,2.3,glass)}box(scene,bx,h+.35,bz,7,.7,7,mat(0x626e73));}
 function tree(x,z){const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3,8),mat(0x68482d));trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new T.Mesh(new T.SphereGeometry(2.2,10,8),treeMat);crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
 for(let x=-205;x<=205;x+=15)for(let z of [-205,-145,-85,-25,35,95,155,205])tree(x,z);
 // Simple car model with headlights, glass, wheels
 const colors=[0x168bd0,0x3d4a58,0x9c263b,0xffbd28],names=['Cobalt','Gentra','Malibu','Sport'];
 function makeCar(i){
- const root=new T.Group(),body=mat(colors[i],.22,.52),trim=mat(0x171d23,.42,.25),tire=mat(0x101216,.96),rim=mat(0xc8d2d8,.2,.86),chrome=mat(0xdce5e8,.18,.85),lamp=mat(0xfff2c5,.18,.25),tail=mat(0xd51f26,.22,.25);
- const sport=i===3,wide=sport?2.22:2.12,length=sport?4.65:4.5;
- box(root,0,.66,0,wide,.52,length,body);
- box(root,0,.91,1.42,wide*.96,.22,1.05,body);
- box(root,0,.9,-1.48,wide*.96,.22,.9,body);
- box(root,0,.58,2.22,wide*1.02,.22,.18,trim);
- box(root,0,.58,-2.22,wide*1.02,.22,.18,trim);
- // sculpted cabin, roof and separated windows
- box(root,0,1.22,-.18,1.72,.75,2.38,trim);
- box(root,0,1.27,-.18,1.62,.68,2.22,glass);
- box(root,0,1.66,-.18,1.55,.12,1.98,body);
- box(root,0,1.31,1.005,1.48,.53,.035,glass);
- box(root,0,1.29,-1.365,1.43,.5,.035,glass);
+ const root=new T.Group(),body=mat(colors[i],.2,.58),trim=mat(0x10161d,.36,.28),tire=mat(0x090c10,.98),rim=mat(0xcbd5dc,.18,.9),chrome=mat(0xe4edf1,.16,.9),lamp=new T.MeshStandardMaterial({color:0xfff2c7,emissive:0xffd77a,emissiveIntensity:.75,roughness:.16}),tail=new T.MeshStandardMaterial({color:0xc91621,emissive:0x9d0610,emissiveIntensity:.5}),glass=new T.MeshStandardMaterial({color:0x18394b,roughness:.12,metalness:.35});
+ const sport=i===3,wide=sport?2.2:2.1;
+ const addLine=(pts,color=0x101820,opacity=.8)=>{const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.Line(g,new T.LineBasicMaterial({color,transparent:true,opacity}));root.add(l)};
+ // Lower body, bonnet, boot and shaped bumpers
+ box(root,0,.66,0,wide,.52,4.48,body);
+ box(root,0,.88,1.42,wide*.96,.22,1.08,body);
+ box(root,0,.86,-1.5,wide*.96,.2,.92,body);
+ box(root,0,.55,2.22,wide*1.04,.2,.2,trim);box(root,0,.55,-2.22,wide*1.04,.2,.2,trim);
+ box(root,0,.61,2.31,.86,.13,.055,trim);box(root,0,.61,-2.31,.78,.13,.055,trim);
+ // Cabin, windshield, rear glass and roof
+ box(root,0,1.2,-.18,1.72,.72,2.38,trim);
+ box(root,0,1.25,-.18,1.62,.65,2.22,glass);
+ box(root,0,1.62,-.18,1.55,.13,1.98,body);
+ box(root,0,1.29,1.005,1.48,.52,.045,glass);
+ box(root,0,1.27,-1.365,1.43,.48,.045,glass);
+ box(root,0,1.69,-.18,.9,.025,1.05,trim);
  for(const s of [-1,1]){
-  box(root,s*.855,1.29,-.18,.035,.49,1.9,glass);
-  box(root,s*.88,1.25,.87,.13,.28,.24,body);
-  box(root,s*1.12,1.03,.72,.22,.16,.34,body);
-  box(root,s*1.075,.72,-.1,.025,.35,1.45,trim);
+  // Window pillars and side glass
+  box(root,s*.855,1.29,-.18,.045,.5,1.88,glass);
+  box(root,s*.88,1.28,.87,.13,.3,.26,body);
+  box(root,s*.88,1.28,-1.22,.12,.27,.2,body);
+  box(root,s*1.12,1.03,.72,.24,.16,.34,body);
+  box(root,s*1.08,.48,-.05,.09,.12,trim);
   box(root,s*.58,.91,.25,.25,.055,.07,chrome);
- }
- // headlamps, grille, plates, tail lamps and exhaust
- for(const s of [-1,1]){
+  // Door handles, side skirts and mirrors
+  box(root,s*1.075,1.0,-.38,.035,.055,.19,chrome);
+  box(root,s*1.075,.48,-.1,.06,.13,trim);
+  const mirror=new T.Mesh(new T.SphereGeometry(.12,12,10),body);mirror.scale.set(1,.7,1.25);mirror.position.set(s*1.12,1.24,.79);root.add(mirror);
+  // Fender arch curves over both wheels
+  for(const wz of [-1.48,1.48]){
+   const pts=[];for(let k=0;k<=16;k++){const a=Math.PI*k/16;pts.push(new T.Vector3(s*1.065,.43+.49*Math.sin(a),wz+.51*Math.cos(a)))}
+   const arch=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),28,.045,7,false),body);root.add(arch);
+  }
+  // Side crease
+  addLine([[s*1.064,.78,.85],[s*1.064,.76,.25],[s*1.064,.75,-.7],[s*1.064,.77,-1.15]],0xe4e9ed,.32);
   box(root,s*.72,.79,2.265,.48,.2,.055,lamp);
-  box(root,s*.78,.78,-2.265,.34,.22,.055,tail);
+  box(root,s*.78,.78,-2.265,.36,.22,.055,tail);
   box(root,s*.48,.79,2.30,.18,.12,.035,chrome);
-  const exhaust=new T.Mesh(new T.CylinderGeometry(.075,.075,.12,12),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(s*.72,.48,-2.29);root.add(exhaust);
+  const exhaust=new T.Mesh(new T.CylinderGeometry(.075,.075,.13,16),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(s*.72,.45,-2.3);root.add(exhaust);
  }
- box(root,0,.72,2.31,.76,.17,.035,trim);box(root,0,.72,-2.31,.72,.16,.035,trim);
- box(root,0,.73,2.335,.48,.105,.012,mat(0xf4f2e8));
- // dashboard and seats visible through glazing
+ // Front grille, badge, license plates and rear diffuser
+ box(root,0,.75,2.315,.68,.22,.045,trim);
+ for(let y=0;y<4;y++)box(root,0,.68+y*.035,2.342,.55,.012,.012,chrome);
+ const badge=new T.Mesh(new T.SphereGeometry(.075,12,10),chrome);badge.position.set(0,.86,2.35);root.add(badge);
+ box(root,0,.72,2.36,.48,.105,.018,mat(0xf2f2ed));
+ box(root,0,.72,-2.34,.48,.105,.018,mat(0xf2f2ed));
+ for(let s of [-1,1])box(root,s*.43,.47,-2.27,.18,.08,.06,trim);
+ // Dashboard, seats and steering controls
  box(root,0,1.04,.68,1.48,.12,.38,dark);
+ box(root,0,1.03,.92,1.4,.12,.12,trim);
  for(const s of [-1,1])for(const z of [-.75,.42]){box(root,s*.48,.99,z,.42,.48,.42,dark);box(root,s*.48,1.23,z-.12,.42,.12,.16,trim)}
  let wheels=[];
  for(const x of [-1.08,1.08])for(const z of [-1.48,1.48]){
   const pivot=new T.Group();pivot.position.set(x,.43,z);root.add(pivot);
-  const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.29,28),tire);w.rotation.z=Math.PI/2;pivot.add(w);
-  const hub=new T.Mesh(new T.CylinderGeometry(.255,.255,.305,20),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
-  const cap=new T.Mesh(new T.CylinderGeometry(.09,.09,.32,16),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
-  for(let k=0;k<5;k++){const spoke=box(pivot,0,0,0,.045,.29,.045,chrome);spoke.position.set(0,Math.cos(k*Math.PI*2/5)*.14,Math.sin(k*Math.PI*2/5)*.14)}
+  const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.29,32),tire);w.rotation.z=Math.PI/2;pivot.add(w);
+  const hub=new T.Mesh(new T.CylinderGeometry(.27,.27,.305,24),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
+  const inner=new T.Mesh(new T.CylinderGeometry(.16,.16,.315,20),trim);inner.rotation.z=Math.PI/2;pivot.add(inner);
+  const cap=new T.Mesh(new T.CylinderGeometry(.085,.085,.33,16),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const spoke=box(pivot,0,0,0,.055,.31,.06,chrome);spoke.position.set(0,Math.cos(a)*.14,Math.sin(a)*.14);spoke.rotation.x=a}
   wheels.push({pivot,front:z>0});
  }
  const steeringWheel=new T.Mesh(new T.TorusGeometry(.27,.035,10,28),rim);steeringWheel.position.set(-.48,1.17,.72);root.add(steeringWheel);
