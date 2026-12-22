@@ -21,6 +21,9 @@ const asphalt=mat(0x252c34,.96),grass=mat(0x587d50,1),white=mat(0xf4f0dc),glass=
 function box(p,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 const floor=new T.Mesh(new T.PlaneGeometry(900,900),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.22;floor.receiveShadow=true;scene.add(floor);
 // Grid-based city: wide asphalt streets, sidewalks, crosswalks, buildings, parks
+// Materials are declared here because city generation runs before street-detail setup.
+const cityMetal=mat(0x343c43,.5,.65),cityCurb=mat(0xd7d4c9,.9),cityStripe=mat(0xf4f2e8,.85);
+const citySignMats=[mat(0x176b87,.45),mat(0x9a342e,.45),mat(0x246343,.45),mat(0xb47b22,.45)];
 const roadLines=[-180,-120,-60,0,60,120,180];
 for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.055,v,430,.12,15,asphalt);box(scene,v-6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,v+6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,0,.015,v-6.7,430,.025,.12,mat(0xd6d9d4));box(scene,0,.015,v+6.7,430,.025,.12,mat(0xd6d9d4));for(let n=-200;n<=200;n+=12){box(scene,v,.012,n, .18,.025,5,white);box(scene,n,.012,v,5,.025,.18,white)}}
 // Varied urban blocks: apartments, offices, shops, courtyards and parking areas
@@ -46,15 +49,15 @@ function makeBuilding(x,z,w,d,h,style=0){
  // Rooftop parapet, lift room, vents and water tanks
  box(g,0,h+.22,0,w+.25,.35,d+.25,roofMats[style%roofMats.length]);
  box(g,-w*.22,h+.75,-d*.18,3,1.1,3,facadeMats[(style+2)%facadeMats.length]);
- for(let n=0;n<3;n++){const vent=new T.Mesh(new T.CylinderGeometry(.28,.28,.55,10),lampMetal);vent.position.set(w*.22+n*.65,h+.55,d*.2);g.add(vent)}
+ for(let n=0;n<3;n++){const vent=new T.Mesh(new T.CylinderGeometry(.28,.28,.55,10),cityMetal);vent.position.set(w*.22+n*.65,h+.55,d*.2);g.add(vent)}
  g.position.set(x,0,z);scene.add(g);
 }
 function makeShop(x,z,w,d,style){
  const g=new T.Group(),fac=facadeMats[(style+1)%facadeMats.length];
  box(g,0,2.4,0,w,4.8,d,fac);
  box(g,0,2.5,d/2+.06,w*.84,2.8,.1,glass);
- box(g,0,4.1,d/2+.13,w*.9,.65,.18,signMats[style%signMats.length]);
- box(g,0,.12,0,w+.3,.24,d+.3,curb);
+ box(g,0,4.1,d/2+.13,w*.9,.65,.18,citySignMats[style%signMats.length]);
+ box(g,0,.12,0,w+.3,.24,d+.3,cityCurb);
  g.position.set(x,0,z);scene.add(g);
 }
 function makePark(x,z){
@@ -84,7 +87,7 @@ for(let x=-210;x<=150;x+=60)for(let z=-210;z<=150;z+=60){
  // Small courtyard parking with marked bays and parked cars
  const lotX=cx+(kind%2?13:-13),lotZ=cz+(kind%3?13:-13);
  box(scene,lotX,.025,lotZ,13,.07,12,asphalt);
- for(let k=-4;k<=4;k+=2)box(scene,lotX+k,.075,lotZ, .08,.025,9,stripe);
+ for(let k=-4;k<=4;k+=2)box(scene,lotX+k,.075,lotZ, .08,.025,9,cityStripe);
 }
 function tree(x,z){const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3,8),mat(0x68482d));trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new T.Mesh(new T.SphereGeometry(2.2,10,8),treeMat);crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
 for(let x=-205;x<=205;x+=15)for(let z of [-205,-145,-85,-25,35,95,155,205])tree(x,z);
