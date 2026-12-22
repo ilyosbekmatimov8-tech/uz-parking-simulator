@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UZ Parking Simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#18232b;color:white;font: bold 14px Arial}#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:#07131ddd;border:1px solid #ffffff35;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px)}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#help{position:fixed;top:66px;left:12px;font-size:12px;line-height:1.5;max-width:260px}
+#garage{position:fixed;top:125px;right:12px;pointer-events:auto}select{padding:6px;border-radius:7px}
+#mission{position:fixed;left:12px;bottom:100px}#msg{display:none;position:fixed;top:25%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#controls{position:fixed;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;pointer-events:none}
+.pad,.pedals{display:flex;gap:9px;pointer-events:auto}.pedals{flex-direction:column}
+button{background:#102638eF;color:white;border:1px solid #ffffff55;border-radius:13px;padding:15px;font-weight:bold;font-size:16px;touch-action:none}
+#restart{position:fixed;right:12px;top:65px;background:#e4ad35;color:#171717}
+@media(min-width:800px){button{padding:13px 20px}}
+</style></head><body>
+<div id="game"></div><div id="hud"><div class="panel">🇺🇿 UZ PARKING SIMULATOR <small>DEMO</small></div><div class="panel">⭐ Ball: <span id="score">0</span></div></div>
+<div id="help" class="panel">Vazifa: yashil joyga sekin kirib to‘xtang.<br>WASD yoki strelkalar — boshqaruv. C — kamera.</div>
+<div id="garage" class="panel">🚘 Avtomobil: <select id="cars"><option value="0">Cobalt</option><option value="1">Gentra</option><option value="2">Malibu</option></select></div>
+<div id="mission" class="panel">MISSIYA 1 / 3</div><button id="restart">↻ Qayta boshlash</button><div id="msg" class="panel">Ajoyib! Parkovka bajarildi 🎉</div>
+<div id="controls"><div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="pedals"><button data-k="forward">GAZ ▲</button><button data-k="back">TORMOZ ▼</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac5dc);scene.fog=new THREE.Fog(0x9ac5dc,35,110);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x52616b,2));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-12,22,10);sun.castShadow=true;scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+function box(w,h,d,x,y,z,c){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,110),mat(0x71806f));ground.rotation.x=-Math.PI/2;scene.add(ground);
+box(40,.08,34,0,.02,0,0x343b42);
+for(let x=-15;x<=15;x+=5){box(.1,.04,9,x,.09,-5,0xf4efd9);box(.1,.04,9,x,.09,5,0xf4efd9)}
+const target=box(4,.06,6,10,.12,0,0x269b55);target.material.transparent=true;target.material.opacity=.45;
+for(const x of [8,12])box(.09,.05,6,x,.16,0,0xffffff);for(const z of [-3,3])box(4,.05,.09,10,.16,z,0xffffff);
+box(40,.25,1,0,.15,-17,0xb7b5a8);box(40,.25,1,0,.15,17,0xb7b5a8);
+for(let i=0;i<10;i++){let x=-40+i*9;box(5,5+(i%3)*2,5,x,2.5+(i%3),-29,i%2?0xd4b99a:0x9aabb5)}
+for(let x=-16;x<17;x+=5){box(.35,1.4,.35,x,.7,-14,0x765034);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),mat(0x39794c));crown.position.set(x,2,-14);scene.add(crown)}
+box(100,.08,7,0,.08,0,0x252b31);for(let x=-45;x<48;x+=6)box(2,.035,.12,x,.14,0,0xf5e8b0);
+const car=new THREE.Group();scene.add(car);const paint=mat(0x1677c8);
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,4.1),paint);body.position.y=.85;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,2.05),mat(0x172d3c));cabin.position.set(0,1.48,-.25);car.add(cabin);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(1.55,.08,1.9),mat(0x237fae));roof.position.set(0,1.87,-.25);car.add(roof);
+for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x17191b));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);car.add(w)}
+car.position.set(-8,0,7);
+const traffic=[];for(let i=0;i<4;i++){let t=new THREE.Group();scene.add(t);let shell=new THREE.Mesh(new THREE.BoxGeometry(1.8,.65,3.6),mat([0xb52d2d,0xe2e2e2,0x252525,0x2e8b57][i]));shell.position.y=.75;t.add(shell);let glass=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,1.6),mat(0x233746));glass.position.set(0,1.32,-.15);t.add(glass);t.position.set(-35+i*20,0,-.9);traffic.push({group:t,dir:i%2?1:-1})}
+let speed=0,heading=0,score=0,won=false,camMode=0,mission=1;const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%3});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,off))});
+function reset(){car.position.set(-8,0,7);heading=0;speed=0;won=false;document.querySelector('#msg').style.display='none'}document.querySelector('#restart').onclick=reset;
+document.querySelector('#cars').onchange=e=>paint.color.setHex([0x1677c8,0x242a31,0x8c1d28][+e.target.value]);
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+const f=keys.w||keys.arrowup||keys.forward,b=keys.s||keys.arrowdown||keys.back,l=keys.a||keys.arrowleft||keys.left,r=keys.d||keys.arrowright||keys.right;
+if(f)speed=Math.min(speed+dt*8,8);else if(b)speed=Math.max(speed-dt*10,-3);else speed*=Math.pow(.94,dt*60);
+if(l)heading+=dt*(1.25+Math.abs(speed)*.08)*(speed>=0?1:-1);if(r)heading-=dt*(1.25+Math.abs(speed)*.08)*(speed>=0?1:-1);
+car.rotation.y=heading;car.position.x+=Math.sin(heading)*speed*dt;car.position.z+=Math.cos(heading)*speed*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-17,17);car.position.z=THREE.MathUtils.clamp(car.position.z,-14,14);
+for(const t of traffic){t.group.position.x+=dt*5*t.dir;if(t.group.position.x>48)t.group.position.x=-48;if(t.group.position.x< -48)t.group.position.x=48}
+if(!won&&Math.abs(car.position.x-10)<1.3&&Math.abs(car.position.z)<1.8&&Math.abs(speed)<1.1){won=true;score+=100;document.querySelector('#score').textContent=score;document.querySelector('#msg').style.display='block';mission=Math.min(3,mission+1);document.querySelector('#mission').textContent='MISSIYA '+mission+' / 3'}
+const offset=camMode===0?new THREE.Vector3(0,7,-11):camMode===1?new THREE.Vector3(0,15,-.1):new THREE.Vector3(11,5,-8);camera.position.lerp(car.position.clone().add(offset.applyAxisAngle(new THREE.Vector3(0,1,0),heading)),.08);camera.lookAt(car.position.x,1,car.position.z);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
