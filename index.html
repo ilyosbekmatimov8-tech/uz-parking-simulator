@@ -33,17 +33,15 @@ function makeCar(i){
  const sport=i===3,wide=sport?2.2:2.1;
  const addLine=(pts,color=0x101820,opacity=.8)=>{const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.Line(g,new T.LineBasicMaterial({color,transparent:true,opacity}));root.add(l)};
  // Lower body, bonnet, boot and shaped bumpers
- box(root,0,.66,0,wide,.52,4.48,body);
+ const lowerShape=new T.Shape();lowerShape.moveTo(-wide*.48,.02);lowerShape.quadraticCurveTo(-wide*.55,.02,-wide*.5,.16);lowerShape.lineTo(-wide*.47,.42);lowerShape.quadraticCurveTo(-wide*.45,.53,-wide*.32,.54);lowerShape.lineTo(wide*.32,.54);lowerShape.quadraticCurveTo(wide*.45,.53,wide*.47,.42);lowerShape.lineTo(wide*.5,.16);lowerShape.quadraticCurveTo(wide*.55,.02,wide*.48,.02);lowerShape.closePath();const lowerGeo=new T.ExtrudeGeometry(lowerShape,{depth:4.35,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055});lowerGeo.translate(0,0,-2.175);const lowerMesh=new T.Mesh(lowerGeo,body);lowerMesh.position.y=.39;lowerMesh.castShadow=true;lowerMesh.receiveShadow=true;root.add(lowerMesh);
  box(root,0,.88,1.42,wide*.96,.22,1.08,body);
  box(root,0,.86,-1.5,wide*.96,.2,.92,body);
  box(root,0,.55,2.22,wide*1.04,.2,.2,trim);box(root,0,.55,-2.22,wide*1.04,.2,.2,trim);
  box(root,0,.61,2.31,.86,.13,.055,trim);box(root,0,.61,-2.31,.78,.13,.055,trim);
  // Cabin, windshield, rear glass and roof
- box(root,0,1.2,-.18,1.72,.72,2.38,trim);
- box(root,0,1.25,-.18,1.62,.65,2.22,glass);
- box(root,0,1.62,-.18,1.55,.13,1.98,body);
- box(root,0,1.29,1.005,1.48,.52,.045,glass);
- box(root,0,1.27,-1.365,1.43,.48,.045,glass);
+ const cabinShape=new T.Shape();cabinShape.moveTo(-.79,0);cabinShape.quadraticCurveTo(-.84,0,-.78,.13);cabinShape.lineTo(-.66,.58);cabinShape.quadraticCurveTo(-.62,.68,-.5,.68);cabinShape.lineTo(.5,.68);cabinShape.quadraticCurveTo(.62,.68,.66,.58);cabinShape.lineTo(.78,.13);cabinShape.quadraticCurveTo(.84,0,.79,0);cabinShape.closePath();const cabinGeo=new T.ExtrudeGeometry(cabinShape,{depth:2.24,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035});cabinGeo.translate(0,0,-1.12);const cabinMesh=new T.Mesh(cabinGeo,trim);cabinMesh.position.set(0,.91,-.18);cabinMesh.castShadow=true;root.add(cabinMesh);
+ const roofGeo=new T.BoxGeometry(1.48,.12,1.82,4,1,6);const roofMesh=new T.Mesh(roofGeo,body);roofMesh.position.set(0,1.61,-.18);roofMesh.castShadow=true;root.add(roofMesh);
+ const frontGlass=new T.Mesh(new T.PlaneGeometry(1.43,.49),glass);frontGlass.position.set(0,1.31,.94);frontGlass.rotation.x=-.16;root.add(frontGlass);const rearGlass=new T.Mesh(new T.PlaneGeometry(1.39,.45),glass);rearGlass.position.set(0,1.29,-1.29);rearGlass.rotation.x=Math.PI+.16;root.add(rearGlass);
  box(root,0,1.69,-.18,.9,.025,1.05,trim);
  for(const s of [-1,1]){
   // Window pillars and side glass
