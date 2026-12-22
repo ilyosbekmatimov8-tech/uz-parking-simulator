@@ -23,7 +23,69 @@ const floor=new T.Mesh(new T.PlaneGeometry(900,900),grass);floor.rotation.x=-Mat
 // Grid-based city: wide asphalt streets, sidewalks, crosswalks, buildings, parks
 const roadLines=[-180,-120,-60,0,60,120,180];
 for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.055,v,430,.12,15,asphalt);box(scene,v-6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,v+6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,0,.015,v-6.7,430,.025,.12,mat(0xd6d9d4));box(scene,0,.015,v+6.7,430,.025,.12,mat(0xd6d9d4));for(let n=-200;n<=200;n+=12){box(scene,v,.012,n, .18,.025,5,white);box(scene,n,.012,v,5,.025,.18,white)}}
-for(let x=-210;x<=210;x+=60)for(let z=-210;z<=210;z+=60){if(Math.abs(x)>180||Math.abs(z)>180)continue;const bx=x+30,bz=z+30;box(scene,bx,.05,bz,42,.2,42,mat(0x999d9b));const h=12+((Math.abs(x*3+z*7)%5)*5);const colors=[0xc8bba7,0xaab8bc,0xd1c7b5,0x9ca6a6,0xb9a0a0];box(scene,bx,h/2,bz,24,h,24,mat(colors[Math.abs(x+z)%5]));for(let yy=3;yy<h-1;yy+=3)for(let xx=-8;xx<=8;xx+=5){box(scene,bx+xx,yy,bz+12.08,2.3,1.5,.08,glass);box(scene,bx+12.08,yy,bz+xx, .08,1.5,2.3,glass)}box(scene,bx,h+.35,bz,7,.7,7,mat(0x626e73));}
+// Varied urban blocks: apartments, offices, shops, courtyards and parking areas
+const facadeMats=[mat(0xc9bda9,.86),mat(0x9eafb5,.78),mat(0xd6c9b5,.88),mat(0x9d9d98,.9),mat(0xb9a4a0,.86),mat(0xd1d2cc,.84)];
+const windowMats=[mat(0x27495a,.22,.2),mat(0x38596a,.25,.15),mat(0x1d3543,.2,.25)];
+const roofMats=[mat(0x646b6d,.9),mat(0x85847d,.9),mat(0x555e63,.85)];
+function makeBuilding(x,z,w,d,h,style=0){
+ const g=new T.Group(),fac=facadeMats[(Math.abs(x*7+z*3)+style)%facadeMats.length],win=windowMats[(Math.abs(x+z)+style)%windowMats.length];
+ box(g,0,h/2,0,w,h,d,fac);
+ // Horizontal floor bands and recessed-looking window rows on all sides
+ for(let y=2.2;y<h-1;y+=3.1){
+  box(g,0,y,d/2+.035,w-.45,.09,.07,mat(0xe4ded1,.9));
+  box(g,0,y,-d/2-.035,w-.45,.09,.07,mat(0xe4ded1,.9));
+  for(let xx=-w/2+1.5;xx<w/2-1;xx+=2.8){
+   box(g,xx,y+.95,d/2+.045,1.45,1.65,.08,win);
+   box(g,xx,y+.95,-d/2-.045,1.45,1.65,.08,win);
+  }
+  for(let zz=-d/2+1.5;zz<d/2-1;zz+=2.8){
+   box(g,w/2+.045,y+.95,zz,.08,1.65,1.45,win);
+   box(g,-w/2-.045,y+.95,zz,.08,1.65,1.45,win);
+  }
+ }
+ // Rooftop parapet, lift room, vents and water tanks
+ box(g,0,h+.22,0,w+.25,.35,d+.25,roofMats[style%roofMats.length]);
+ box(g,-w*.22,h+.75,-d*.18,3,1.1,3,facadeMats[(style+2)%facadeMats.length]);
+ for(let n=0;n<3;n++){const vent=new T.Mesh(new T.CylinderGeometry(.28,.28,.55,10),lampMetal);vent.position.set(w*.22+n*.65,h+.55,d*.2);g.add(vent)}
+ g.position.set(x,0,z);scene.add(g);
+}
+function makeShop(x,z,w,d,style){
+ const g=new T.Group(),fac=facadeMats[(style+1)%facadeMats.length];
+ box(g,0,2.4,0,w,4.8,d,fac);
+ box(g,0,2.5,d/2+.06,w*.84,2.8,.1,glass);
+ box(g,0,4.1,d/2+.13,w*.9,.65,.18,signMats[style%signMats.length]);
+ box(g,0,.12,0,w+.3,.24,d+.3,curb);
+ g.position.set(x,0,z);scene.add(g);
+}
+function makePark(x,z){
+ const green=mat(0x527e4d,1),path=mat(0xc4bda9,.95);
+ box(scene,x,.04,z,38,.12,38,green);
+ box(scene,x,.12,z,3,.08,34,path);box(scene,x,.12,z,34,.08,3,path);
+ for(let a=-12;a<=12;a+=8)for(let b=-12;b<=12;b+=8)if(Math.abs(a)+Math.abs(b)>8)tree(x+a,z+b);
+ const fountain=new T.Mesh(new T.CylinderGeometry(2.3,2.8,.45,24),mat(0x8caaa9,.25));fountain.position.set(x,.32,z);scene.add(fountain);
+ const water=new T.Mesh(new T.CircleGeometry(1.9,24),mat(0x398da8,.18,.3));water.rotation.x=-Math.PI/2;water.position.set(x,.57,z);scene.add(water);
+}
+for(let x=-210;x<=150;x+=60)for(let z=-210;z<=150;z+=60){
+ const cx=x+30,cz=z+30,seed=Math.abs(x*13+z*7),kind=seed%7;
+ if(kind===0){makePark(cx,cz);continue}
+ // A block contains several different buildings instead of one repeated tower
+ if(kind===1||kind===4){
+  makeBuilding(cx-10,cz-8,17,20,18+(seed%4)*4,seed%5);
+  makeBuilding(cx+10,cz+8,17,20,22+(seed%3)*5,(seed+1)%5);
+ }else if(kind===2){
+  makeBuilding(cx-10,cz,18,34,30+(seed%3)*5,seed%5);
+  makeShop(cx+11,cz-11,17,14,seed%4);
+  makeShop(cx+11,cz+10,17,14,(seed+1)%4);
+ }else{
+  makeBuilding(cx,cz-8,30,19,16+(seed%5)*4,seed%5);
+  makeShop(cx-10,cz+13,17,12,seed%4);
+  makeShop(cx+10,cz+13,17,12,(seed+2)%4);
+ }
+ // Small courtyard parking with marked bays and parked cars
+ const lotX=cx+(kind%2?13:-13),lotZ=cz+(kind%3?13:-13);
+ box(scene,lotX,.025,lotZ,13,.07,12,asphalt);
+ for(let k=-4;k<=4;k+=2)box(scene,lotX+k,.075,lotZ, .08,.025,9,stripe);
+}
 function tree(x,z){const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3,8),mat(0x68482d));trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new T.Mesh(new T.SphereGeometry(2.2,10,8),treeMat);crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
 for(let x=-205;x<=205;x+=15)for(let z of [-205,-145,-85,-25,35,95,155,205])tree(x,z);
 // Real-city details: paved sidewalks, curbs, zebra crossings, lamps and traffic signals
