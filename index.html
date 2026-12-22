@@ -28,7 +28,52 @@ function tree(x,z){const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3,8),mat
 for(let x=-205;x<=205;x+=15)for(let z of [-205,-145,-85,-25,35,95,155,205])tree(x,z);
 // Simple car model with headlights, glass, wheels
 const colors=[0x168bd0,0x3d4a58,0x9c263b,0xffbd28],names=['Cobalt','Gentra','Malibu','Sport'];
-function makeCar(i){const root=new T.Group(),body=mat(colors[i],.24,.45),tire=mat(0x101317),rim=mat(0xbac6ce,.2,.8);box(root,0,.72,0,2.15,.65,4.45,body);box(root,0,1.28,-.25,1.8,.78,2.5,glass);box(root,0,1.69,-.3,1.5,.08,2.05,body);for(const x of [-.82,.82]){box(root,x,.83,2.25,.36,.2,.08,mat(0xfff0b4));box(root,x,.83,-2.25,.36,.2,.08,mat(0xe42d28))}let wheels=[];for(const x of [-1.08,1.08])for(const z of [-1.48,1.48]){const pivot=new T.Group();pivot.position.set(x,.44,z);root.add(pivot);const w=new T.Mesh(new T.CylinderGeometry(.43,.43,.28,24),tire);w.rotation.z=Math.PI/2;pivot.add(w);const hub=new T.Mesh(new T.CylinderGeometry(.23,.23,.29,16),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,front:z>0})}const steeringWheel=new T.Mesh(new T.TorusGeometry(.34,.055,10,28),rim);steeringWheel.position.set(-.58,1.34,.72);root.add(steeringWheel);const steeringColumn=new T.Mesh(new T.CylinderGeometry(.07,.09,.42,10),dark);steeringColumn.position.set(-.58,1.12,.72);steeringColumn.rotation.x=.55;root.add(steeringColumn);root.userData={wheels,steeringWheel};return root}
+function makeCar(i){
+ const root=new T.Group(),body=mat(colors[i],.22,.52),trim=mat(0x171d23,.42,.25),tire=mat(0x101216,.96),rim=mat(0xc8d2d8,.2,.86),chrome=mat(0xdce5e8,.18,.85),lamp=mat(0xfff2c5,.18,.25),tail=mat(0xd51f26,.22,.25);
+ const sport=i===3,wide=sport?2.22:2.12,length=sport?4.65:4.5;
+ box(root,0,.66,0,wide,.52,length,body);
+ box(root,0,.91,1.42,wide*.96,.22,1.05,body);
+ box(root,0,.9,-1.48,wide*.96,.22,.9,body);
+ box(root,0,.58,2.22,wide*1.02,.22,.18,trim);
+ box(root,0,.58,-2.22,wide*1.02,.22,.18,trim);
+ // sculpted cabin, roof and separated windows
+ box(root,0,1.22,-.18,1.72,.75,2.38,trim);
+ box(root,0,1.27,-.18,1.62,.68,2.22,glass);
+ box(root,0,1.66,-.18,1.55,.12,1.98,body);
+ box(root,0,1.31,1.005,1.48,.53,.035,glass);
+ box(root,0,1.29,-1.365,1.43,.5,.035,glass);
+ for(const s of [-1,1]){
+  box(root,s*.855,1.29,-.18,.035,.49,1.9,glass);
+  box(root,s*.88,1.25,.87,.13,.28,.24,body);
+  box(root,s*1.12,1.03,.72,.22,.16,.34,body);
+  box(root,s*1.075,.72,-.1,.025,.35,1.45,trim);
+  box(root,s*.58,.91,.25,.25,.055,.07,chrome);
+ }
+ // headlamps, grille, plates, tail lamps and exhaust
+ for(const s of [-1,1]){
+  box(root,s*.72,.79,2.265,.48,.2,.055,lamp);
+  box(root,s*.78,.78,-2.265,.34,.22,.055,tail);
+  box(root,s*.48,.79,2.30,.18,.12,.035,chrome);
+  const exhaust=new T.Mesh(new T.CylinderGeometry(.075,.075,.12,12),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(s*.72,.48,-2.29);root.add(exhaust);
+ }
+ box(root,0,.72,2.31,.76,.17,.035,trim);box(root,0,.72,-2.31,.72,.16,.035,trim);
+ box(root,0,.73,2.335,.48,.105,.012,mat(0xf4f2e8));
+ // dashboard and seats visible through glazing
+ box(root,0,1.04,.68,1.48,.12,.38,dark);
+ for(const s of [-1,1])for(const z of [-.75,.42]){box(root,s*.48,.99,z,.42,.48,.42,dark);box(root,s*.48,1.23,z-.12,.42,.12,.16,trim)}
+ let wheels=[];
+ for(const x of [-1.08,1.08])for(const z of [-1.48,1.48]){
+  const pivot=new T.Group();pivot.position.set(x,.43,z);root.add(pivot);
+  const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.29,28),tire);w.rotation.z=Math.PI/2;pivot.add(w);
+  const hub=new T.Mesh(new T.CylinderGeometry(.255,.255,.305,20),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
+  const cap=new T.Mesh(new T.CylinderGeometry(.09,.09,.32,16),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
+  for(let k=0;k<5;k++){const spoke=box(pivot,0,0,0,.045,.29,.045,chrome);spoke.position.set(0,Math.cos(k*Math.PI*2/5)*.14,Math.sin(k*Math.PI*2/5)*.14)}
+  wheels.push({pivot,front:z>0});
+ }
+ const steeringWheel=new T.Mesh(new T.TorusGeometry(.27,.035,10,28),rim);steeringWheel.position.set(-.48,1.17,.72);root.add(steeringWheel);
+ const steeringColumn=new T.Mesh(new T.CylinderGeometry(.055,.07,.34,10),dark);steeringColumn.position.set(-.48,1.02,.72);steeringColumn.rotation.x=.55;root.add(steeringColumn);
+ root.userData={wheels,steeringWheel};return root
+}
 let carId=0,player=makeCar(0);scene.add(player);player.position.set(0,0,30);player.rotation.y=0;
 let keys={},speed=0,steer=0,camMode=0,totalDistance=0,missionActive=false,missionTime=0,checkpointDone=false;let traffic=[];
 function makeTraffic(i){let c=makeCar(i%4);scene.add(c);return {mesh:c,axis:i%2,offset:(i%2? -150:150)+Math.floor(i/2)*24,progress:-190-i*37,speed:9+(i%4)*3}}
@@ -37,14 +82,25 @@ const marker=new T.Group();const halo=new T.Mesh(new T.TorusGeometry(5,.35,12,40
 function reset(){player.position.set(0,0,30);player.rotation.y=0;speed=0;steer=0}
 function swapCar(i){scene.remove(player);carId=i;player=makeCar(i);scene.add(player);reset();document.getElementById('mission').innerHTML='🚘 <b>'+names[i]+'</b> tanlandi. Shahar bo‘ylab erkin haydang!'}
 function startMission(){missionActive=true;missionTime=45;checkpointDone=false;marker.position.set(-60,0,0);document.getElementById('mode').textContent='MISSIYA';document.getElementById('mission').innerHTML='⏱️ <b>Vaqt sinovi!</b><br>45 soniyada sariq manzilga yetib boring!';halo.material.color.set(0xffd447)}
-function update(dt){const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake,L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;const prev=player.position.clone();if(gas)speed=Math.min(48,speed+dt*19);else if(br)speed=Math.max(-10,speed-dt*25);else speed*=Math.pow(.989,dt*60);if(keys[' '])speed*=Math.pow(.82,dt*60);const input=(R?1:0)-(L?1:0);steer+=(input-steer)*(1-Math.exp(-dt*7));const steeringAngle=steer*0.46;const speedFactor=Math.min(Math.abs(speed)/42,1);const wheelBase=2.75,grip=0.88;let yawRate=(speed/wheelBase)*Math.tan(steeringAngle);const maxYawRate=(grip*9.81)/Math.max(Math.abs(speed),2);yawRate=Math.max(-maxYawRate,Math.min(maxYawRate,yawRate));player.rotation.y+=yawRate*dt;player.rotation.z=-steer*speedFactor*0.014;player.position.x+=Math.sin(player.rotation.y)*speed*dt;player.position.z+=Math.cos(player.rotation.y)*speed*dt;player.position.x=Math.max(-218,Math.min(218,player.position.x));player.position.z=Math.max(-218,Math.min(218,player.position.z));totalDistance+=player.position.distanceTo(prev);player.userData.wheels.forEach(w=>{w.pivot.rotation.x+=speed*dt*2.4;if(w.front){const ackermann=w.pivot.position.x<0?1.08:.92;w.pivot.rotation.y=steeringAngle*ackermann}else{w.pivot.rotation.y=0}});if(player.userData.steeringWheel)player.userData.steeringWheel.rotation.z=-steer*1.05;
+function update(dt){const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake,L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;const prev=player.position.clone();const throttle=gas?1:0,brake=br||keys[' ']?1:0;
+ if(throttle){if(speed<0)speed=Math.min(0,speed+dt*23);else speed=Math.min(54,speed+dt*(speed<12?17:9))}
+ else if(brake){if(speed>0)speed=Math.max(0,speed-dt*29);else speed=Math.max(-13,speed-dt*12)}
+ else speed*=Math.pow(speed>.2?.994:.985,dt*60);
+ const input=(R?1:0)-(L?1:0);steer+=(input-steer)*(1-Math.exp(-dt*5.5));
+ const speedFactor=Math.min(Math.abs(speed)/38,1),steeringAngle=steer*(.58/(1+Math.abs(speed)*.045));
+ const wheelBase=2.72;let yawRate=(speed/wheelBase)*Math.tan(steeringAngle);const gripLimit=7.8/Math.max(Math.abs(speed),2);yawRate=Math.max(-gripLimit,Math.min(gripLimit,yawRate));
+ player.rotation.y+=yawRate*dt;player.rotation.z=-steer*speedFactor*.022;
+ player.position.x+=Math.sin(player.rotation.y)*speed*dt;player.position.z+=Math.cos(player.rotation.y)*speed*dt;
+ player.position.x=Math.max(-218,Math.min(218,player.position.x));player.position.z=Math.max(-218,Math.min(218,player.position.z));totalDistance+=player.position.distanceTo(prev);
+ player.userData.wheels.forEach(w=>{w.pivot.rotation.x+=speed*dt*2.35;if(w.front){const ackermann=w.pivot.position.x<0?1.06:.94;w.pivot.rotation.y=steeringAngle*ackermann}else w.pivot.rotation.y=0});
+ if(player.userData.steeringWheel)player.userData.steeringWheel.rotation.z=-steer*1.25;
 traffic.forEach(t=>{t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;if(t.axis===0){t.mesh.position.set(t.progress,0,t.offset);t.mesh.rotation.y=Math.PI/2}else{t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0}if(t.mesh.position.distanceTo(player.position)<3.4){speed*=.88}});
 if(!missionActive&&player.position.distanceTo(marker.position)<9)startMission();if(missionActive){missionTime-=dt;if(player.position.distanceTo(marker.position)<10){missionActive=false;document.getElementById('mode').textContent='ERKIN';document.getElementById('mission').innerHTML='🏆 <b>Zo‘r! Missiya bajarildi.</b><br>Erkin haydash davom etadi. Keyingi manzil tez orada ochiladi.';halo.material.color.set(0x28dfff);marker.position.set(60,0,0);document.getElementById('toast').innerHTML='🏆 MISSIYA BAJARILDI!';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',2200)}else if(missionTime<=0){missionActive=false;document.getElementById('mode').textContent='ERKIN';document.getElementById('mission').innerHTML='⌛ Vaqt tugadi. Ko‘k halqaga qaytib yangi sinovni boshlang.';halo.material.color.set(0x28dfff);marker.position.set(60,0,0)}}
 document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent='KM/H · '+(speed<-.2?'R':speed<.2?'N':'D');document.getElementById('distance').textContent=(totalDistance/1000).toFixed(1)+' km';const mins=12+Math.floor((performance.now()/60000)%10);document.getElementById('clock').textContent=String(mins).padStart(2,'0')+':'+String(Math.floor(performance.now()/1000)%60).padStart(2,'0');}
-function render(){let offset=camMode===0?new T.Vector3(0,7,-14):camMode===1?new T.Vector3(0,26,-8):new T.Vector3(12,5,-10);offset.applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y);cam.position.lerp(player.position.clone().add(offset),.1);cam.lookAt(player.position.x,player.position.y+1,player.position.z);renderer.render(scene,cam)}
+function render(){let offset=camMode===0?new T.Vector3(0,5.2,-10.5):camMode===1?new T.Vector3(0,23,-7):camMode===2?new T.Vector3(10,4.5,-8):new T.Vector3(0,2.35,1.15);offset.applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y);const target=player.position.clone().add(offset);cam.position.lerp(target,camMode===3?.22:.075);const look=player.position.clone();if(camMode===3){look.add(new T.Vector3(0,1.5,13).applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y));cam.fov=78}else{look.y+=.95;cam.fov=66}cam.updateProjectionMatrix();cam.lookAt(look);renderer.render(scene,cam)}
 let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-document.getElementById('reset').onclick=reset;document.getElementById('camera').onclick=()=>camMode=(camMode+1)%3;document.getElementById('cars').onchange=e=>swapCar(+e.target.value);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%3;if(e.key.toLowerCase()==='r')reset()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('reset').onclick=reset;document.getElementById('camera').onclick=()=>camMode=(camMode+1)%4;document.getElementById('cars').onchange=e=>swapCar(+e.target.value);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%4;if(e.key.toLowerCase()==='r')reset()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
