@@ -202,6 +202,24 @@ function makeCar(i){
  const steeringColumn=new T.Mesh(new T.CylinderGeometry(.055,.07,.34,10),dark);steeringColumn.position.set(-.48,1.02,.72);steeringColumn.rotation.x=.55;root.add(steeringColumn);
  root.userData={wheels,steeringWheel};return root
 }
+function addPlayerLights(car){
+ const lamps=[];
+ for(const x of [-.7,.7]){
+  const light=new T.PointLight(0xffe6b5,0,32,2);
+  light.position.set(x,.86,2.35);car.add(light);lamps.push(light);
+ }
+ car.userData.headlights=lamps;
+}
+function setNightMode(on){
+ nightMode=on;
+ scene.background.set(on?0x071321:0x9bc6df);
+ scene.fog.color.set(on?0x071321:0x9bc6df);
+ scene.fog.near=on?65:130;scene.fog.far=on?260:430;
+ hemi.intensity=on?.32:1.35;sun.intensity=on?.12:1.45;
+ renderer.toneMappingExposure=on?.82:1.18;
+ if(player&&player.userData.headlights)player.userData.headlights.forEach(l=>l.intensity=on?3.2:0);
+ document.getElementById('night').textContent=on?'☀️ KUN':'🌙 TUN';
+}
 let carId=0,player=makeCar(0);addPlayerLights(player);scene.add(player);player.position.set(0,0,30);player.rotation.y=0;
 let keys={},speed=0,steer=0,camMode=0,totalDistance=0,missionActive=false,missionTime=0,checkpointDone=false;let traffic=[];
 function makeTraffic(i){let c=makeCar(i%4);scene.add(c);return {mesh:c,axis:i%2,offset:(i%2? -150:150)+Math.floor(i/2)*24,progress:-190-i*37,speed:9+(i%4)*3}}
