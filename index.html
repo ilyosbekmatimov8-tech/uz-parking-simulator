@@ -13,30 +13,30 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{if(!window.THREE){document.getElementById('mission').textContent='3D kutubxona yuklanmadi. Internetni tekshiring.';return}
-const T=THREE,host=document.getElementById('game'),scene=new T.Scene();scene.background=new T.Color(0x9bc6df);scene.fog=new T.Fog(0x9bc6df,130,430);let nightMode=false;
-const cam=new T.PerspectiveCamera(66,innerWidth/innerHeight,.1,900),renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
-const hemi=new T.HemisphereLight(0xeaf6ff,0x53614a,1.35);scene.add(hemi);const sun=new T.DirectionalLight(0xffedcf,1.45);sun.position.set(-70,110,55);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;sun.shadow.camera.near=1;sun.shadow.camera.far=240;sun.shadow.bias=-.00025;scene.add(sun);
+const T=THREE,host=document.getElementById('game'),scene=new T.Scene();scene.background=new T.Color(0x83bce8);scene.fog=new T.Fog(0x83bce8,150,470);let nightMode=false;
+const cam=new T.PerspectiveCamera(66,innerWidth/innerHeight,.1,900),renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;host.appendChild(renderer.domElement);
+const hemi=new T.HemisphereLight(0xf2f8ff,0x526b43,1.55);scene.add(hemi);const sun=new T.DirectionalLight(0xfff1d9,1.65);sun.position.set(-70,110,55);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;sun.shadow.camera.near=1;sun.shadow.camera.far=240;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function makeAsphaltTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
- ctx.fillStyle='#34383b';ctx.fillRect(0,0,256,256);
+ ctx.fillStyle='#30363b';ctx.fillRect(0,0,256,256);
  for(let i=0;i<5200;i++){const v=65+Math.random()*75;ctx.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.22)+')';const s=Math.random()*2.1;ctx.fillRect(Math.random()*256,Math.random()*256,s,s)}
  const tex=new T.CanvasTexture(canvas);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(18,18);tex.anisotropy=4;tex.encoding=T.sRGBEncoding;return tex;
 }
 const asphalt=mat(0xffffff,.96);asphalt.map=makeAsphaltTexture();asphalt.needsUpdate=true;
-const grass=mat(0x587d50,1),white=mat(0xf4f0dc),glass=mat(0x31566b,.22,.15),dark=mat(0x151a20),treeMat=mat(0x39784b);
+const grass=mat(0x568b45,1),white=mat(0xfaf8ec),glass=mat(0x31566b,.22,.15),dark=mat(0x151a20),treeMat=mat(0x39784b);
 function box(p,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 const floor=new T.Mesh(new T.PlaneGeometry(900,900),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.22;floor.receiveShadow=true;scene.add(floor);
 // Grid-based city: wide asphalt streets, sidewalks, crosswalks, buildings, parks
 // Materials are declared here because city generation runs before street-detail setup.
-const cityMetal=mat(0x343c43,.5,.65),cityCurb=mat(0xd7d4c9,.9),cityStripe=mat(0xf4f2e8,.85);
-const citySignMats=[mat(0x176b87,.45),mat(0x9a342e,.45),mat(0x246343,.45),mat(0xb47b22,.45)];
+const cityMetal=mat(0x303c48,.42,.72),cityCurb=mat(0xe1ded3,.86),cityStripe=mat(0xfffdf2,.78);
+const citySignMats=[mat(0x087fa8,.34),mat(0xc43b35,.36),mat(0x16834e,.34),mat(0xe19a19,.36)];
 const roadLines=[-180,-120,-60,0,60,120,180];
 for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.055,v,430,.12,15,asphalt);box(scene,v-6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,v+6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,0,.015,v-6.7,430,.025,.12,mat(0xd6d9d4));box(scene,0,.015,v+6.7,430,.025,.12,mat(0xd6d9d4));for(let n=-200;n<=200;n+=12){box(scene,v,.012,n, .18,.025,5,white);box(scene,n,.012,v,5,.025,.18,white)}}
 // Varied urban blocks: apartments, offices, shops, courtyards and parking areas
-const facadeMats=[mat(0xc9bda9,.86),mat(0x9eafb5,.78),mat(0xd6c9b5,.88),mat(0x9d9d98,.9),mat(0xb9a4a0,.86),mat(0xd1d2cc,.84)];
-const windowMats=[mat(0x27495a,.22,.2),mat(0x38596a,.25,.15),mat(0x1d3543,.2,.25)];
-const roofMats=[mat(0x646b6d,.9),mat(0x85847d,.9),mat(0x555e63,.85)];
+const facadeMats=[mat(0xd8cbb5,.82),mat(0xa9c2ca,.72),mat(0xe3d5bd,.82),mat(0xb0b6b5,.84),mat(0xc9aaa0,.8),mat(0xe0e2dc,.8)];
+const windowMats=[mat(0x173e59,.16,.28),mat(0x28566d,.18,.24),mat(0x102f45,.16,.3)];
+const roofMats=[mat(0x626d72,.82),mat(0x918f84,.82),mat(0x505e67,.78)];
 function makeBuilding(x,z,w,d,h,style=0){
  const g=new T.Group(),fac=facadeMats[(Math.abs(x*7+z*3)+style)%facadeMats.length],win=windowMats[(Math.abs(x+z)+style)%windowMats.length];
  box(g,0,h/2,0,w,h,d,fac);
@@ -168,9 +168,9 @@ for(let x=-150;x<=150;x+=60)for(let z=-150;z<=150;z+=60){
 }
 
 // Simple car model with headlights, glass, wheels
-const colors=[0x168bd0,0x3d4a58,0x9c263b,0xffbd28],names=['Cobalt','Gentra','Malibu','Sport'];
+const colors=[0x087fd1,0x354b62,0xc51f43,0xffa900],names=['Cobalt','Gentra','Malibu','Sport'];
 function makeCar(i){
- const root=new T.Group(),body=new T.MeshPhysicalMaterial({color:colors[i],roughness:.24,metalness:.62,clearcoat:.9,clearcoatRoughness:.16}),trim=mat(0x10161d,.36,.28),tire=mat(0x090c10,.98),rim=new T.MeshStandardMaterial({color:0xcbd5dc,roughness:.2,metalness:.92}),chrome=new T.MeshStandardMaterial({color:0xe4edf1,roughness:.16,metalness:.95}),lamp=new T.MeshStandardMaterial({color:0xfff2c7,emissive:0xffd77a,emissiveIntensity:.75,roughness:.16}),tail=new T.MeshStandardMaterial({color:0xc91621,emissive:0x9d0610,emissiveIntensity:.5}),glass=new T.MeshStandardMaterial({color:0x18394b,roughness:.12,metalness:.35});
+ const root=new T.Group(),body=new T.MeshPhysicalMaterial({color:colors[i],roughness:.19,metalness:.52,clearcoat:1,clearcoatRoughness:.11}),trim=mat(0x10161d,.36,.28),tire=mat(0x090c10,.98),rim=new T.MeshStandardMaterial({color:0xcbd5dc,roughness:.2,metalness:.92}),chrome=new T.MeshStandardMaterial({color:0xe4edf1,roughness:.16,metalness:.95}),lamp=new T.MeshStandardMaterial({color:0xfff2c7,emissive:0xffd77a,emissiveIntensity:.75,roughness:.16}),tail=new T.MeshStandardMaterial({color:0xc91621,emissive:0x9d0610,emissiveIntensity:.5}),glass=new T.MeshStandardMaterial({color:0x18394b,roughness:.12,metalness:.35});
  const sport=i===3,wide=sport?2.2:2.1;
  const addLine=(pts,color=0x101820,opacity=.8)=>{const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.Line(g,new T.LineBasicMaterial({color,transparent:true,opacity}));root.add(l)};
  // Lower body, bonnet, boot and shaped bumpers
@@ -243,11 +243,11 @@ function addPlayerLights(car){
 }
 function setNightMode(on){
  nightMode=on;
- scene.background.set(on?0x071321:0x9bc6df);
- scene.fog.color.set(on?0x071321:0x9bc6df);
+ scene.background.set(on?0x071321:0x83bce8);
+ scene.fog.color.set(on?0x071321:0x83bce8);
  scene.fog.near=on?65:130;scene.fog.far=on?260:430;
- hemi.intensity=on?.32:1.35;sun.intensity=on?.12:1.45;
- renderer.toneMappingExposure=on?.82:1.18;
+ hemi.intensity=on?.32:1.55;sun.intensity=on?.12:1.65;
+ renderer.toneMappingExposure=on?.82:1.24;
  if(player&&player.userData.headlights)player.userData.headlights.forEach(l=>l.intensity=on?2.2:0);if(player&&player.userData.headlightBeams)player.userData.headlightBeams.forEach(l=>l.intensity=on?2.5:0);
  document.getElementById('night').textContent=on?'☀️ KUN':'🌙 TUN';
 }
