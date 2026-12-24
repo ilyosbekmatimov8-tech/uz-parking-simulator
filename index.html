@@ -266,35 +266,95 @@ function crashCar(amount,front=true){const u=player.userData;if(u.damage>=1||u.c
 function reset(){player.position.set(0,0,30);player.rotation.y=0;speed=0;steer=0;repairCar();missionActive=false;document.getElementById('mode').textContent='ERKIN';}
 function swapCar(i){scene.remove(player);carId=i;player=makeCar(i);addPlayerLights(player);scene.add(player);setNightMode(nightMode);reset();document.getElementById('mission').innerHTML='🚘 <b>'+names[i]+'</b> tanlandi. Shahar bo‘ylab erkin haydang!'}
 function startMission(){missionActive=true;missionTime=120;checkpointDone=false;document.getElementById('mode').textContent='PARK';document.getElementById('mission').innerHTML='🅿️ <b>Parkovka vazifasi</b><br>Ko‘k chiziqlar ichiga sekin kiring. Mashina tekis tursin va to‘liq to‘xtang.'}
-function update(dt){if(player.userData.crashCooldown>0)player.userData.crashCooldown-=dt;const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake,L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;const prev=player.position.clone();const throttle=gas?1:0,brake=br||keys[' ']?1:0;
- if(throttle){if(speed<0)speed=Math.min(0,speed+dt*23);else speed=Math.min(54,speed+dt*(speed<12?17:9))}
- else if(brake){if(speed>0)speed=Math.max(0,speed-dt*29);else speed=Math.max(-13,speed-dt*12)}
- else speed*=Math.pow(speed>.2?.994:.985,dt*60);
- const input=(R?1:0)-(L?1:0);steer+=(input-steer)*(1-Math.exp(-dt*5.5));
- const speedFactor=Math.min(Math.abs(speed)/38,1),steeringAngle=steer*(.58/(1+Math.abs(speed)*.045));
- const wheelBase=2.72;let yawRate=(speed/wheelBase)*Math.tan(steeringAngle);const gripLimit=7.8/Math.max(Math.abs(speed),2);yawRate=Math.max(-gripLimit,Math.min(gripLimit,yawRate));
- player.rotation.y+=yawRate*dt;player.rotation.z+=(-steer*speedFactor*.018-player.rotation.z)*(1-Math.exp(-dt*4));player.position.y=.018+Math.sin(performance.now()*.012)*Math.min(Math.abs(speed)/120,.012);
- player.position.x+=Math.sin(player.rotation.y)*speed*dt;player.position.z+=Math.cos(player.rotation.y)*speed*dt;
- if(Math.abs(player.position.x)>216||Math.abs(player.position.z)>216){if(Math.abs(speed)>7)crashCar(.28,player.position.z>prev.z);speed*=-.18;player.position.copy(prev);}player.position.x=Math.max(-218,Math.min(218,player.position.x));player.position.z=Math.max(-218,Math.min(218,player.position.z));totalDistance+=player.position.distanceTo(prev);
- player.userData.wheels.forEach(w=>{w.pivot.rotation.x+=speed*dt*2.35;if(w.front){const ackermann=w.pivot.position.x<0?1.06:.94;w.pivot.rotation.y=steeringAngle*ackermann}else w.pivot.rotation.y=0});
- if(player.userData.steeringWheel)player.userData.steeringWheel.rotation.z=-steer*1.25;
-traffic.forEach(t=>{t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;if(t.axis===0){t.mesh.position.set(t.progress,0,t.offset);t.mesh.rotation.y=Math.PI/2}else{t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0}if(t.mesh.position.distanceTo(player.position)<3.4){if(Math.abs(speed)>7)crashCar(Math.min(.72,Math.abs(speed)/75),true);speed*=.18; t.mesh.position.x+=(t.mesh.position.x-player.position.x)*.65;t.mesh.position.z+=(t.mesh.position.z-player.position.z)*.65;}});
-if(!missionActive&&player.position.distanceTo(marker.position)<12)startMission();
-if(missionActive){
- missionTime-=dt;
- const near=player.position.distanceTo(marker.position)<2.35;
- const aligned=Math.abs(Math.sin(player.rotation.y))<.16;
- if(near&&Math.abs(speed)<1.1&&aligned){
-  missionActive=false;document.getElementById('mode').textContent='ZO‘R';
-  document.getElementById('mission').innerHTML='🏆 <b>Parkovka muvaffaqiyatli!</b><br>Mashina joyga to‘g‘ri qo‘yildi. Yangi urinish uchun qayta joylash tugmasini bosing.';
-  document.getElementById('toast').innerHTML='🏆 PARKOVKA BAJARILDI!';document.getElementById('toast').style.display='block';
-  setTimeout(()=>document.getElementById('toast').style.display='none',2400);
- }else if(missionTime<=0){
-  missionActive=false;document.getElementById('mode').textContent='ERKIN';
-  document.getElementById('mission').innerHTML='⌛ Vaqt tugadi. Parkovka joyiga qaytib yana urinib ko‘ring.';
- }}
-document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent='KM/H · '+(speed<-.2?'R':speed<.2?'N':'D');document.getElementById('distance').textContent=(totalDistance/1000).toFixed(1)+' km';const mins=12+Math.floor((performance.now()/60000)%10);document.getElementById('clock').textContent=String(mins).padStart(2,'0')+':'+String(Math.floor(performance.now()/1000)%60).padStart(2,'0');}
-function render(){let offset=camMode===0?new T.Vector3(0,5.2,-10.5):camMode===1?new T.Vector3(0,23,-7):camMode===2?new T.Vector3(10,4.5,-8):new T.Vector3(0,2.35,1.15);offset.applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y);const target=player.position.clone().add(offset);cam.position.lerp(target,camMode===3?.28:.105);const look=player.position.clone();if(camMode===3){look.add(new T.Vector3(0,1.5,13).applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y));cam.fov=78}else{look.y+=.95;cam.fov=66}cam.updateProjectionMatrix();cam.lookAt(look);renderer.render(scene,cam)}
+function update(dt){
+ if(player.userData.crashCooldown>0)player.userData.crashCooldown-=dt;
+ const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake;
+ const L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;
+ const prev=player.position.clone(),oldSpeed=speed;
+ // Engine, gearbox and braking: gradual acceleration, reverse selection and aerodynamic drag.
+ if(gas){
+  if(speed<-.35)speed=Math.min(0,speed+dt*8.5);
+  else {const power=speed<8?8.2:speed<24?5.3: speed<38?3.2:1.65;speed=Math.min(48,speed+dt*power);}
+ }else if(br){
+  if(speed>1.0)speed=Math.max(0,speed-dt*(keys[' ']?13:8.5));
+  else if(speed>-.1)speed=Math.max(-8,speed-dt*3.2);
+  else speed=Math.max(-8,speed-dt*2.1);
+ }else{
+  const drag=.012*speed*Math.abs(speed)+.42*Math.sign(speed);
+  speed-=drag*dt;
+  if(Math.abs(speed)<.12)speed=0;
+ }
+ // Steering becomes less sensitive at speed; the car has a little tyre and body inertia.
+ const input=(R?1:0)-(L?1:0);
+ steer+=(input-steer)*(1-Math.exp(-dt*(Math.abs(speed)<2?7:4.2)));
+ const speedFactor=Math.min(Math.abs(speed)/32,1);
+ const steeringAngle=steer*(.53/(1+Math.abs(speed)*.055));
+ const wheelBase=2.72;
+ let yawRate=(speed/wheelBase)*Math.tan(steeringAngle);
+ const gripLimit=7.2/Math.max(Math.abs(speed),2.5);
+ yawRate=Math.max(-gripLimit,Math.min(gripLimit,yawRate));
+ player.rotation.y+=yawRate*dt;
+ // A small amount of lateral tyre slip under hard/high-speed cornering.
+ const desiredSlip=-steer*speedFactor*Math.max(0,Math.abs(speed)-10)*.075;
+ player.userData.sideSlip=(player.userData.sideSlip||0)+(desiredSlip-(player.userData.sideSlip||0))*(1-Math.exp(-dt*2.8));
+ const side=player.userData.sideSlip||0;
+ player.position.x+=(Math.sin(player.rotation.y)*speed+Math.cos(player.rotation.y)*side)*dt;
+ player.position.z+=(Math.cos(player.rotation.y)*speed-Math.sin(player.rotation.y)*side)*dt;
+ // Suspension/body response: braking dips the nose, acceleration lifts it, cornering rolls the body.
+ const accel=(speed-oldSpeed)/Math.max(dt,.001);
+ const targetPitch=Math.max(-.055,Math.min(.055,-accel*.0032));
+ const targetRoll=-steer*speedFactor*.045;
+ player.rotation.x+=(targetPitch-player.rotation.x)*(1-Math.exp(-dt*4.5));
+ player.rotation.z+=(targetRoll-player.rotation.z)*(1-Math.exp(-dt*4));
+ player.position.y=.018+Math.sin(performance.now()*.009)*Math.min(Math.abs(speed)/150,.009);
+ if(Math.abs(player.position.x)>216||Math.abs(player.position.z)>216){
+  if(Math.abs(speed)>7)crashCar(.3,player.position.z>prev.z);
+  speed*=-.16;player.userData.sideSlip*=.2;player.position.copy(prev);
+ }
+ player.position.x=Math.max(-218,Math.min(218,player.position.x));
+ player.position.z=Math.max(-218,Math.min(218,player.position.z));
+ totalDistance+=player.position.distanceTo(prev);
+ player.userData.wheels.forEach(w=>{
+  w.pivot.rotation.x+=speed*dt*2.35;
+  if(w.front)w.pivot.rotation.y=steeringAngle*(w.pivot.position.x<0?1.04:.96);
+  else w.pivot.rotation.y=0;
+ });
+ if(player.userData.steeringWheel)player.userData.steeringWheel.rotation.z=-steer*1.35;
+ // Traffic cars move continuously; impacts transfer momentum and damage the player's car.
+ traffic.forEach(t=>{
+  t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;
+  if(t.axis===0){t.mesh.position.set(t.progress,0,t.offset);t.mesh.rotation.y=Math.PI/2;}
+  else{t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0;}
+  const gap=t.mesh.position.distanceTo(player.position);
+  if(gap<3.5){
+   if(Math.abs(speed)>5)crashCar(Math.min(.78,Math.abs(speed)/62),true);
+   speed*=.16;player.userData.sideSlip*=.25;
+   const push=player.position.clone().sub(t.mesh.position).normalize();
+   player.position.add(push.multiplyScalar(.35));
+  }
+ });
+ if(!missionActive&&player.position.distanceTo(marker.position)<12)startMission();
+ if(missionActive){
+  missionTime-=dt;
+  const near=player.position.distanceTo(marker.position)<2.35;
+  const aligned=Math.abs(Math.sin(player.rotation.y))<.16;
+  if(near&&Math.abs(speed)<1.1&&aligned){
+   missionActive=false;document.getElementById('mode').textContent='ZO‘R';
+   document.getElementById('mission').innerHTML='🏆 <b>Parkovka muvaffaqiyatli!</b><br>Mashina joyga to‘g‘ri qo‘yildi. Yangi urinish uchun qayta joylash tugmasini bosing.';
+   document.getElementById('toast').innerHTML='🏆 PARKOVKA BAJARILDI!';document.getElementById('toast').style.display='block';
+   setTimeout(()=>document.getElementById('toast').style.display='none',2400);
+  }else if(missionTime<=0){
+   missionActive=false;document.getElementById('mode').textContent='ERKIN';
+   document.getElementById('mission').innerHTML='⌛ Vaqt tugadi. Parkovka joyiga qaytib yana urinib ko‘ring.';
+  }
+ }
+ document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);
+ document.getElementById('gear').textContent='KM/H · '+(speed<-.2?'R':speed<.2?'N':'D');
+ document.getElementById('distance').textContent=(totalDistance/1000).toFixed(1)+' km';
+ const mins=12+Math.floor((performance.now()/60000)%10);
+ document.getElementById('clock').textContent=String(mins).padStart(2,'0')+':'+String(Math.floor(performance.now()/1000)%60).padStart(2,'0');
+}
+function render(){let offset=camMode===0?new T.Vector3(0,5.4,-11.8):camMode===1?new T.Vector3(0,24,-8):camMode===2?new T.Vector3(10,4.8,-8.5):new T.Vector3(0,2.35,1.15);offset.applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y);const target=player.position.clone().add(offset);const follow=camMode===3?.32:.075;cam.position.lerp(target,follow);const look=player.position.clone();if(camMode===3){look.add(new T.Vector3(0,1.5,15).applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y));cam.fov=78}else{look.y+=.95+Math.min(Math.abs(speed)*.018,.7);cam.fov=66+Math.min(Math.abs(speed)*.12,7)}cam.updateProjectionMatrix();cam.lookAt(look);renderer.render(scene,cam)}
 let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 document.getElementById('reset').onclick=reset;document.getElementById('camera').onclick=()=>camMode=(camMode+1)%4;document.getElementById('night').onclick=()=>setNightMode(!nightMode);document.getElementById('cars').onchange=e=>swapCar(+e.target.value);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%4;if(e.key.toLowerCase()==='r')reset()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
