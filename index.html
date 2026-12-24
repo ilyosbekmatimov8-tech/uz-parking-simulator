@@ -29,7 +29,7 @@ function makeAsphaltTexture(){
  const tex=new T.CanvasTexture(canvas);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(18,18);tex.anisotropy=4;tex.encoding=T.sRGBEncoding;return tex;
 }
 const asphalt=mat(0xffffff,.96);asphalt.map=makeAsphaltTexture();asphalt.needsUpdate=true;
-const grass=mat(0x5b994c,1),white=mat(0xfaf8ec),glass=mat(0x31566b,.22,.15),dark=mat(0x151a20),treeMats=[mat(0x39784b),mat(0x4e8c48),mat(0x6a9b42),mat(0x28765b),mat(0x8a9c45)];
+const grass=mat(0x70b957,1),white=mat(0xfaf8ec),glass=mat(0x31566b,.22,.15),dark=mat(0x151a20),treeMats=[mat(0x39784b),mat(0x4e8c48),mat(0x6a9b42),mat(0x28765b),mat(0x8a9c45)];
 function box(p,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 const floor=new T.Mesh(new T.PlaneGeometry(900,900),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.22;floor.receiveShadow=true;scene.add(floor);
 // Grid-based city: wide asphalt streets, sidewalks, crosswalks, buildings, parks
@@ -39,7 +39,7 @@ const citySignMats=[mat(0x087fa8,.34),mat(0xc43b35,.36),mat(0x16834e,.34),mat(0x
 const roadLines=[-180,-120,-60,0,60,120,180];
 for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.055,v,430,.12,15,asphalt);box(scene,v-6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,v+6.7,.015,0,.12,.025,430,mat(0xd6d9d4));box(scene,0,.015,v-6.7,430,.025,.12,mat(0xd6d9d4));box(scene,0,.015,v+6.7,430,.025,.12,mat(0xd6d9d4));for(let n=-200;n<=200;n+=12){box(scene,v,.012,n, .18,.025,5,white);box(scene,n,.012,v,5,.025,.18,white)}}
 // Varied urban blocks: apartments, offices, shops, courtyards and parking areas
-const facadeMats=[mat(0xe8b36f,.82),mat(0x79a9c4,.72),mat(0xf0d6a4,.82),mat(0x9aa6a8,.84),mat(0xc98778,.8),mat(0xd5dfd2,.8),mat(0x8d82ad,.78),mat(0x8eaa78,.82),mat(0xd6a8c7,.8),mat(0x6d9d91,.78),mat(0xd8c1a2,.84),mat(0xb9c5d8,.78)];
+const facadeMats=[mat(0xffc36b,.78),mat(0x65c4e8,.68),mat(0xffe2a1,.78),mat(0xb8c6c9,.8),mat(0xf08d78,.76),mat(0xe3f0df,.78),mat(0xa99be0,.74),mat(0x9acb79,.78),mat(0xf0b6dc,.74),mat(0x65bfae,.72),mat(0xe8c49a,.8),mat(0xa9c8ef,.74)];
 const windowMats=[mat(0x173e59,.16,.28),mat(0x28566d,.18,.24),mat(0x102f45,.16,.3),mat(0x39718a,.2,.22),mat(0x6b8794,.18,.2)];
 const roofMats=[mat(0x626d72,.82),mat(0x918f84,.82),mat(0x505e67,.78)];
 function makeBuilding(x,z,w,d,h,style=0){
@@ -74,7 +74,7 @@ function makeShop(x,z,w,d,style){
  g.position.set(x,0,z);scene.add(g);
 }
 function makePark(x,z){
- const green=mat(0x527e4d,1),path=mat(0xc4bda9,.95);
+ const green=mat(0x62a94d,1),path=mat(0xd9cba9,.95);
  box(scene,x,.04,z,38,.12,38,green);
  box(scene,x,.12,z,3,.08,34,path);box(scene,x,.12,z,34,.08,3,path);
  for(let a=-12;a<=12;a+=8)for(let b=-12;b<=12;b+=8)if(Math.abs(a)+Math.abs(b)>8)tree(x+a,z+b);
@@ -86,6 +86,24 @@ function makePark(x,z){
   box(scene,bx,.58,bz,2.5,.16,.62,mat(0x795536,.9));
   box(scene,bx,.92,bz-.22,2.5,.65,.14,mat(0x795536,.9));
   for(const leg of [-.9,.9])box(scene,bx+leg,.29,bz,.13,.55,.13,cityMetal);
+ }
+ // Bright flower beds add colour and life to the park paths.
+ const flowerMats=[mat(0xff4f91,.58),mat(0xffd447,.58),mat(0x9b6bff,.58),mat(0xff7848,.58),mat(0xffffff,.55)];
+ for(let bed=0;bed<4;bed++){
+  const bx=x+(bed%2?1:-1)*12,bz=z+(bed<2?-11:11);
+  const soil=mat(0x76583d,1);const patch=new T.Mesh(new T.CylinderGeometry(2.1,2.1,.12,20),soil);patch.position.set(bx,.16,bz);scene.add(patch);
+  for(let f=0;f<9;f++){
+   const a=f/9*Math.PI*2,rad=.45+(f%3)*.48;
+   const stem=new T.Mesh(new T.CylinderGeometry(.025,.035,.42,5),mat(0x398b45,1));stem.position.set(bx+Math.cos(a)*rad,.42,bz+Math.sin(a)*rad);scene.add(stem);
+   const bloom=new T.Mesh(new T.SphereGeometry(.16,8,7),flowerMats[(f+bed)%flowerMats.length]);bloom.position.set(bx+Math.cos(a)*rad,.66,bz+Math.sin(a)*rad);bloom.scale.set(1,.72,1);scene.add(bloom);
+  }
+ }
+ // Colourful park lamps.
+ for(const side of [-1,1]){
+  const lx=x+side*15,lz=z-13;
+  const pole=new T.Mesh(new T.CylinderGeometry(.09,.13,5.2,8),cityMetal);pole.position.set(lx,2.6,lz);scene.add(pole);
+  const arm=box(scene,lx+.48,5.05,lz,.95,.1,.12,cityMetal);
+  const bulb=new T.Mesh(new T.SphereGeometry(.19,10,8),new T.MeshStandardMaterial({color:0xfff0ad,emissive:0xffc95a,emissiveIntensity:.55}));bulb.position.set(lx+.88,4.92,lz);scene.add(bulb);
  }
 }
 for(let x=-210;x<=150;x+=60)for(let z=-210;z<=150;z+=60){
@@ -212,7 +230,7 @@ makeBillboard(115,11.5,Math.PI,'AVTO CITY','EHTIYOT BO‘LING');
 makeBillboard(11.5,-95,Math.PI/2,'UZBEKISTAN','YO‘LLAR HAMMA UCHUN');
 
 // Simple car model with headlights, glass, wheels
-const colors=[0x087fd1,0x354b62,0xc51f43,0xffa900],names=['Cobalt','Gentra','Malibu','Sport'];
+const colors=[0x087fd1,0x263b55,0xc51f43,0xffa900],names=['Cobalt','Gentra','Malibu','Sport'];
 function makeCar(i){
  const root=new T.Group(),body=new T.MeshPhysicalMaterial({color:colors[i],roughness:.19,metalness:.52,clearcoat:1,clearcoatRoughness:.11}),trim=mat(0x10161d,.36,.28),tire=mat(0x090c10,.98),rim=new T.MeshStandardMaterial({color:0xcbd5dc,roughness:.2,metalness:.92}),chrome=new T.MeshStandardMaterial({color:0xe4edf1,roughness:.16,metalness:.95}),lamp=new T.MeshStandardMaterial({color:0xfff2c7,emissive:0xffd77a,emissiveIntensity:.75,roughness:.16}),tail=new T.MeshStandardMaterial({color:0xc91621,emissive:0x9d0610,emissiveIntensity:.5}),glass=new T.MeshStandardMaterial({color:0x18394b,roughness:.12,metalness:.35});
  const sport=i===3,wide=sport?2.2:2.1;
