@@ -337,6 +337,7 @@ function setSpoiler(on){
  player.add(g);
 }
 function applyCurrentTune(){player.userData.bodyMaterial.color.setHex(paintColor);player.userData.rimMaterial.color.setHex(rimStyle?0xffbd42:0xcbd5dc);if(spoilerOn)setSpoiler(true)}
+applyCurrentTune();
 document.getElementById('garageOpen').onclick=()=>{garagePanel.classList.add('open');refreshGarage()};
 document.getElementById('garageClose').onclick=()=>garagePanel.classList.remove('open');
 document.getElementById('rimTune').onclick=()=>{rimStyle=1-rimStyle;localStorage.setItem('cps_rims',String(rimStyle));player.userData.rimMaterial.color.setHex(rimStyle?0xffbd42:0xcbd5dc);showToast('🛞 Disk dizayni yangilandi');refreshGarage()};
