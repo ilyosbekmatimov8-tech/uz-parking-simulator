@@ -266,11 +266,28 @@ function makeCar(i){
  let wheels=[];
  for(const x of [-1.08,1.08])for(const z of [-1.48,1.48]){
   const pivot=new T.Group();pivot.position.set(x,.43,z);root.add(pivot);
-  const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.29,32),tire);w.rotation.z=Math.PI/2;pivot.add(w);
-  const hub=new T.Mesh(new T.CylinderGeometry(.27,.27,.305,24),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
-  const inner=new T.Mesh(new T.CylinderGeometry(.16,.16,.315,20),trim);inner.rotation.z=Math.PI/2;pivot.add(inner);
-  const cap=new T.Mesh(new T.CylinderGeometry(.085,.085,.33,16),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
-  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const spoke=box(pivot,0,0,0,.055,.31,.06,chrome);spoke.position.set(0,Math.cos(a)*.14,Math.sin(a)*.14);spoke.rotation.x=a}
+  // Rubber tyre with sidewall rings, tread blocks, brake disc and detailed alloy rim.
+  const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.31,40,1),tire);w.rotation.z=Math.PI/2;pivot.add(w);
+  for(const side of [-1,1]){
+   const sideRing=new T.Mesh(new T.TorusGeometry(.335,.018,7,32),trim);sideRing.rotation.y=Math.PI/2;sideRing.position.x=side*.158;pivot.add(sideRing);
+   const bead=new T.Mesh(new T.TorusGeometry(.285,.012,6,32),rim);bead.rotation.y=Math.PI/2;bead.position.x=side*.164;pivot.add(bead);
+  }
+  for(let k=0;k<12;k++){
+   const a=k*Math.PI*2/12;
+   const tread=new T.Mesh(new T.BoxGeometry(.19,.035,.075),trim);
+   tread.position.set(0,Math.sin(a)*.414,Math.cos(a)*.414);tread.rotation.x=a;pivot.add(tread);
+  }
+  const disc=new T.Mesh(new T.CylinderGeometry(.235,.235,.035,32),mat(0x777f84,.48,.82));disc.rotation.z=Math.PI/2;disc.position.x=.105;pivot.add(disc);
+  const caliper=new T.Mesh(new T.BoxGeometry(.105,.22,.16),mat(0x9d2929,.42,.55));caliper.position.set(.13,.17,.13);pivot.add(caliper);
+  const hub=new T.Mesh(new T.CylinderGeometry(.255,.255,.325,32),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
+  const inner=new T.Mesh(new T.CylinderGeometry(.16,.16,.335,24),trim);inner.rotation.z=Math.PI/2;pivot.add(inner);
+  const cap=new T.Mesh(new T.CylinderGeometry(.085,.085,.35,20),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
+  for(let k=0;k<5;k++){
+   const a=k*Math.PI*2/5;
+   const spoke=box(pivot,0,0,0,.065,.29,.075,chrome);
+   spoke.position.set(-.174,Math.cos(a)*.145,Math.sin(a)*.145);spoke.rotation.x=a;
+   const lug=new T.Mesh(new T.CylinderGeometry(.018,.018,.018,8),chrome);lug.rotation.z=Math.PI/2;lug.position.set(-.18,Math.cos(a)*.09,Math.sin(a)*.09);pivot.add(lug);
+  }
   wheels.push({pivot,front:z>0});
  }
  const steeringWheel=new T.Mesh(new T.TorusGeometry(.27,.035,10,28),rim);steeringWheel.position.set(-.48,1.17,.72);root.add(steeringWheel);
@@ -442,7 +459,7 @@ function update(dt){
  totalDistance+=player.position.distanceTo(prev);
  // Realistic front steering: Ackermann geometry turns the inside wheel more
  // than the outside wheel, while rear wheels stay aligned.
- const wheelBase=2.96,trackWidth=2.16;
+ const trackWidth=2.16; // Reuse the vehicle wheelbase declared above for steering physics.
  const steerAbs=Math.abs(steeringAngle);
  const turnRadius=steerAbs>0.0001?wheelBase/Math.tan(steerAbs):Infinity;
  player.userData.wheels.forEach(w=>{
