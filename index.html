@@ -264,7 +264,7 @@ for(let i=0;i<6;i++)traffic.push(makeTraffic(i));
 const pedestrians=[];
 function makePedestrian(i){
  const g=new T.Group(),skin=mat(i%2?0x9b6847:0xd5a27a,.85),shirt=mat([0x2b6b9a,0x9a3f3f,0x47734b,0x72518c][i%4],.9),pants=mat(0x263342,.95);
- const body=new T.Mesh(new T.CapsuleGeometry(.22,.62,3,7),shirt);body.position.y=1.05;g.add(body);
+ const body=new T.Mesh(new T.CylinderGeometry(.22,.24,.78,9),shirt);body.position.y=1.05;g.add(body);
  const head=new T.Mesh(new T.SphereGeometry(.17,10,8),skin);head.position.y=1.57;g.add(head);
  const legs=[];
  for(const x of [-.11,.11]){const leg=new T.Mesh(new T.BoxGeometry(.13,.55,.15),pants);leg.position.set(x,.42,0);g.add(leg);legs.push(leg)}
