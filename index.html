@@ -257,9 +257,22 @@ function setNightMode(on){
  document.getElementById('night').textContent=on?'☀️ KUN':'🌙 TUN';
 }
 let carId=0,player=makeCar(0);addPlayerLights(player);scene.add(player);player.position.set(0,0,30);player.rotation.y=0;
-let keys={},speed=0,steer=0,camMode=0,totalDistance=0,missionActive=false,missionTime=0,checkpointDone=false;let traffic=[];let cash=Number(localStorage.getItem("cps_cash"))||15000,nitro=100,driftPoints=0;const pickups=[];
+let keys={},speed=0,steer=0,camMode=0,totalDistance=0,missionActive=false,missionTime=0,checkpointDone=false;let traffic=[];let cash=Number(localStorage.getItem("cps_cash")??15000),nitro=100,driftPoints=0;const pickups=[];
 function makeTraffic(i){let c=makeCar(i%4);scene.add(c);return {mesh:c,axis:i%2,offset:(i%2? -150:150)+Math.floor(i/2)*24,progress:-190-i*37,speed:9+(i%4)*3}}
 for(let i=0;i<6;i++)traffic.push(makeTraffic(i));
+
+const pedestrians=[];
+function makePedestrian(i){
+ const g=new T.Group(),skin=mat(i%2?0x9b6847:0xd5a27a,.85),shirt=mat([0x2b6b9a,0x9a3f3f,0x47734b,0x72518c][i%4],.9),pants=mat(0x263342,.95);
+ const body=new T.Mesh(new T.CapsuleGeometry(.22,.62,3,7),shirt);body.position.y=1.05;g.add(body);
+ const head=new T.Mesh(new T.SphereGeometry(.17,10,8),skin);head.position.y=1.57;g.add(head);
+ const legs=[];
+ for(const x of [-.11,.11]){const leg=new T.Mesh(new T.BoxGeometry(.13,.55,.15),pants);leg.position.set(x,.42,0);g.add(leg);legs.push(leg)}
+ const armMat=shirt;for(const x of [-.3,.3]){const arm=new T.Mesh(new T.BoxGeometry(.11,.48,.12),armMat);arm.position.set(x,1.08,0);g.add(arm)}
+ g.userData={legs,phase:i*.8};scene.add(g);return g;
+}
+for(let i=0;i<10;i++){const p=makePedestrian(i);p.position.set(-190+i*38,0,i%2?10.2:-10.2);pedestrians.push(p)}
+
 const marker=new T.Group();
 const parkLine=new T.MeshBasicMaterial({color:0x20e5ff});
 function parkMark(x,z,w,d){const a=box(marker,x,.045,z-d/2,w,.045,.13,parkLine);const b=box(marker,x,.045,z+d/2,w,.045,.13,parkLine);box(marker,x-w/2,.045,z,.13,.045,d,parkLine);box(marker,x+w/2,.045,z,.13,.045,d,parkLine)}
@@ -285,11 +298,11 @@ let serviceCooldown=0;
 function repairCar(){const u=player.userData;u.damage=0;u.hoodMesh.scale.set(1,1,1);u.hoodMesh.position.set(0,.88,1.42);u.trunkMesh.scale.set(1,1,1);u.frontBumper.scale.set(1,1,1);u.frontBumper.position.set(0,.55,2.22);u.rearBumper.scale.set(1,1,1);u.rearBumper.position.set(0,.55,-2.22);u.crashCooldown=0;}
 function crashCar(amount,front=true){const u=player.userData;if(u.damage>=1||u.crashCooldown>0)return;u.damage=Math.min(1,u.damage+amount);u.crashCooldown=1.1;const d=u.damage;if(front){u.hoodMesh.scale.y=1-d*.48;u.hoodMesh.scale.z=1-d*.14;u.hoodMesh.position.y=.88-d*.12;u.frontBumper.position.z=2.22-d*.34;u.frontBumper.position.y=.55-d*.1;u.frontBumper.scale.y=1-d*.3;}else{u.trunkMesh.scale.y=1-d*.35;u.trunkMesh.scale.z=1-d*.1;u.rearBumper.position.z=-2.22+d*.32;u.rearBumper.position.y=.55-d*.08;u.rearBumper.scale.y=1-d*.3;}document.getElementById('toast').innerHTML='💥 URILISH!<small>Mashina shikastlandi</small>';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',1000);}
 function reset(){player.position.set(0,0,30);player.rotation.y=0;speed=0;steer=0;repairCar();missionActive=false;document.getElementById('mode').textContent='ERKIN';}
-function swapCar(i){scene.remove(player);carId=i;player=makeCar(i);addPlayerLights(player);scene.add(player);setNightMode(nightMode);reset();document.getElementById('mission').innerHTML='🚘 <b>'+names[i]+'</b> tanlandi. Shahar bo‘ylab erkin haydang!'}
+function swapCar(i){scene.remove(player);carId=i;player=makeCar(i);addPlayerLights(player);scene.add(player);setNightMode(nightMode);reset();applyCurrentTune();document.getElementById('mission').innerHTML='🚘 <b>'+names[i]+'</b> tanlandi. Shahar bo‘ylab erkin haydang!'}
 function startMission(){missionActive=true;missionTime=120;checkpointDone=false;document.getElementById('mode').textContent='PARK';document.getElementById('mission').innerHTML='🅿️ <b>Parkovka vazifasi</b><br>Ko‘k chiziqlar ichiga sekin kiring. Mashina tekis tursin va to‘liq to‘xtang.'}
 
-const carPrices=[0,8500,18000,32000],ownedCars=new Set([0]),paintPalette=[0x087fd1,0xe6e8eb,0xc51f43,0x171b22,0xffa900,0x16864a,0x6b42a5,0xeeee33];
-let rimStyle=0,spoilerOn=false;
+const carPrices=[0,8500,18000,32000],ownedCars=new Set([0,...JSON.parse(localStorage.getItem("cps_owned")||"[]")]),paintPalette=[0x087fd1,0xe6e8eb,0xc51f43,0x171b22,0xffa900,0x16864a,0x6b42a5,0xeeee33];
+let rimStyle=Number(localStorage.getItem("cps_rims")||0),spoilerOn=localStorage.getItem("cps_spoiler")==="1",paintColor=Number(localStorage.getItem("cps_paint")||colors[0]);
 const garagePanel=document.getElementById('garagePanel');
 function formatCash(n){return Math.floor(n).toLocaleString('uz-UZ')}
 function refreshGarage(){
@@ -303,29 +316,30 @@ function refreshGarage(){
   const btn=document.createElement('button');btn.className=owned?'':'locked';
   btn.textContent=selected?'TANLANGAN':owned?'HAYDASH':'🛒 SOTIB OLISH';
   btn.onclick=()=>{
-   if(!owned){if(cash<price){showToast('💸 Pul yetarli emas');return}cash-=price;ownedCars.add(i);localStorage.setItem('cps_cash',cash);showToast('🎉 '+name+' sotib olindi!')}
+   if(!owned){if(cash<price){showToast('💸 Pul yetarli emas');return}cash-=price;ownedCars.add(i);localStorage.setItem('cps_owned',JSON.stringify([...ownedCars]));localStorage.setItem('cps_cash',cash);showToast('🎉 '+name+' sotib olindi!')}
    swapCar(i);refreshGarage();
   };
   card.appendChild(btn);shop.appendChild(card);
  });
  const paints=document.getElementById('paintChoices');paints.innerHTML='';
- paintPalette.forEach(color=>{const b=document.createElement('button');b.className='paintDot';b.style.background='#'+color.toString(16).padStart(6,'0');b.title='Rangni tanlash';b.onclick=()=>{player.userData.bodyMaterial.color.setHex(color);showToast('🎨 Mashina rangi o‘zgartirildi')};paints.appendChild(b)});
+ paintPalette.forEach(color=>{const b=document.createElement('button');b.className='paintDot';b.style.background='#'+color.toString(16).padStart(6,'0');b.title='Rangni tanlash';b.onclick=()=>{paintColor=color;player.userData.bodyMaterial.color.setHex(color);localStorage.setItem('cps_paint',String(color));showToast('🎨 Mashina rangi o‘zgartirildi')};paints.appendChild(b)});
  document.getElementById('rimTune').textContent=rimStyle?'🛞 Standart disk':'🛞 Sport disk';
  document.getElementById('spoilerTune').textContent=spoilerOn?'🏁 Spoilerni olib tashlash':'🏁 Spoiler qo‘shish';
 }
 function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.style.display='block';clearTimeout(window.cpsToastTimer);window.cpsToastTimer=setTimeout(()=>t.style.display='none',1400)}
 function setSpoiler(on){
  const old=player.getObjectByName('customSpoiler');if(old)player.remove(old);
- spoilerOn=on;if(!on)return;
+ spoilerOn=on;localStorage.setItem('cps_spoiler',on?'1':'0');if(!on)return;
  const g=new T.Group();g.name='customSpoiler';
  const metal=mat(0x171d24,.35,.7),wing=mat(0x202b35,.25,.55);
  for(const x of [-.62,.62]){const post=new T.Mesh(new T.BoxGeometry(.09,.42,.1),metal);post.position.set(x,1.78,-1.28);g.add(post)}
  const blade=new T.Mesh(new T.BoxGeometry(1.8,.11,.42),wing);blade.position.set(0,2,-1.32);g.add(blade);
  player.add(g);
 }
+function applyCurrentTune(){player.userData.bodyMaterial.color.setHex(paintColor);player.userData.rimMaterial.color.setHex(rimStyle?0xffbd42:0xcbd5dc);if(spoilerOn)setSpoiler(true)}
 document.getElementById('garageOpen').onclick=()=>{garagePanel.classList.add('open');refreshGarage()};
 document.getElementById('garageClose').onclick=()=>garagePanel.classList.remove('open');
-document.getElementById('rimTune').onclick=()=>{rimStyle=1-rimStyle;player.userData.rimMaterial.color.setHex(rimStyle?0xffbd42:0xcbd5dc);showToast('🛞 Disk dizayni yangilandi');refreshGarage()};
+document.getElementById('rimTune').onclick=()=>{rimStyle=1-rimStyle;localStorage.setItem('cps_rims',String(rimStyle));player.userData.rimMaterial.color.setHex(rimStyle?0xffbd42:0xcbd5dc);showToast('🛞 Disk dizayni yangilandi');refreshGarage()};
 document.getElementById('spoilerTune').onclick=()=>{setSpoiler(!spoilerOn);refreshGarage();showToast(spoilerOn?'🏁 Spoiler o‘rnatildi':'Spoiler olib tashlandi')};
 document.getElementById('parkingMission').onclick=()=>{garagePanel.classList.remove('open');startMission()};
 document.getElementById('raceMission').onclick=()=>{garagePanel.classList.remove('open');startRace()};
@@ -336,6 +350,8 @@ let raceActive=false,raceIndex=0,raceTime=100;
 function startRace(){raceActive=true;raceIndex=0;raceTime=100;missionActive=false;raceMarkers.forEach((m,i)=>m.visible=i===0);document.getElementById('mode').textContent='POYGA';document.getElementById('mission').innerHTML='🏁 <b>Shahar poygasi</b><br>Yorqin halqalardan ketma-ket o‘ting! 100 soniya ichida marraga yeting.';showToast('🏁 POYGA BOSHLANDI!')}
 
 function update(dt){
+ const signalPhase=Math.floor(performance.now()/6500)%3;signalRed.emissiveIntensity=signalPhase===0?1.2:.025;signalYellow.emissiveIntensity=signalPhase===1?1.1:.025;signalGreen.emissiveIntensity=signalPhase===2?1.2:.025;
+ pedestrians.forEach((p,i)=>{p.userData.phase+=dt*3.2;p.position.x+=dt*(i%2?1:-1)*1.05;if(p.position.x>205)p.position.x=-205;if(p.position.x< -205)p.position.x=205;p.rotation.y=i%2?Math.PI/2:-Math.PI/2;p.userData.legs.forEach((leg,j)=>{leg.rotation.x=Math.sin(p.userData.phase+j*Math.PI)*.42})});
  if(player.userData.crashCooldown>0)player.userData.crashCooldown-=dt;
  const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake;
  const L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;
