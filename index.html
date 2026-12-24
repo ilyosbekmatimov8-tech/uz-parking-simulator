@@ -440,12 +440,28 @@ function update(dt){
  player.position.x=Math.max(-218,Math.min(218,player.position.x));
  player.position.z=Math.max(-218,Math.min(218,player.position.z));
  totalDistance+=player.position.distanceTo(prev);
+ // Realistic front steering: Ackermann geometry turns the inside wheel more
+ // than the outside wheel, while rear wheels stay aligned.
+ const wheelBase=2.96,trackWidth=2.16;
+ const steerAbs=Math.abs(steeringAngle);
+ const turnRadius=steerAbs>0.0001?wheelBase/Math.tan(steerAbs):Infinity;
  player.userData.wheels.forEach(w=>{
   w.pivot.rotation.x+=speed*dt*2.35;
-  if(w.front)w.pivot.rotation.y=steeringAngle*(w.pivot.position.x<0?1.04:.96);
-  else w.pivot.rotation.y=0;
+  if(w.front&&steerAbs>0.0001){
+   const inner= Math.max(.001,turnRadius-trackWidth*.5);
+   const outer= turnRadius+trackWidth*.5;
+   const isInner=steeringAngle>0?w.pivot.position.x>0:w.pivot.position.x<0;
+   const angle=Math.atan(wheelBase/(isInner?inner:outer));
+   w.pivot.rotation.y=Math.sign(steeringAngle)*angle;
+  }else if(w.front){w.pivot.rotation.y=0;}
+  else{w.pivot.rotation.y=0;}
+  // Subtle suspension movement follows road speed without wobbling the wheel.
+  if(w.front)w.pivot.position.y=.43+Math.sin(performance.now()*.012+(w.pivot.position.x>0?1:0))*Math.min(Math.abs(speed)/9000,.012);
  });
- if(player.userData.steeringWheel)player.userData.steeringWheel.rotation.z=-steer*1.35;
+ if(player.userData.steeringWheel){
+  const targetWheelTurn=-steeringAngle*2.15;
+  player.userData.steeringWheel.rotation.z+=(targetWheelTurn-player.userData.steeringWheel.rotation.z)*(1-Math.exp(-dt*7));
+ }
  // Traffic cars move continuously; impacts transfer momentum and damage the player's car.
  traffic.forEach(t=>{
   t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;
