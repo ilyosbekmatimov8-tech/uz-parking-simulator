@@ -66,11 +66,38 @@ function makeBuilding(x,z,w,d,h,style=0){
  g.position.set(x,0,z);scene.add(g);
 }
 function makeShop(x,z,w,d,style){
- const g=new T.Group(),fac=facadeMats[(style+1)%facadeMats.length];
+ const g=new T.Group(),fac=facadeMats[(style+1)%facadeMats.length],front=d/2;
+ const signColor=citySignMats[style%citySignMats.length];
  box(g,0,2.4,0,w,4.8,d,fac);
- box(g,0,2.5,d/2+.06,w*.84,2.8,.1,glass);
- box(g,0,4.1,d/2+.13,w*.9,.65,.18,citySignMats[style%citySignMats.length]);
-
+ // Large shop windows with clear divisions, a glass entrance and a lit sign.
+ const shopGlass=new T.MeshPhysicalMaterial({color:0x78b8cf,roughness:.16,metalness:.12,transparent:true,opacity:.72,clearcoat:1});
+ box(g,0,2.35,front+.065,w*.82,2.45,.11,shopGlass);
+ for(let xx of [-w*.28,0,w*.28])box(g,xx,2.35,front+.14,.075,2.45,.07,cityMetal);
+ box(g,-w*.34,1.45,front+.2,w*.13,1.9,.09,mat(0x273b48,.32,.4));
+ box(g,-w*.34,1.45,front+.26,w*.105,1.78,.035,shopGlass);
+ // Door handle and lower window sill.
+ box(g,-w*.34+.04,1.5,front+.31,.035,.16,.035,chrome);
+ box(g,0,1.08,front+.14,w*.86,.12,.18,mat(0xe9e0cf,.86));
+ // Bright sign with a readable shop name.
+ const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+ const ctx=signCanvas.getContext('2d');ctx.fillStyle='#102638';ctx.fillRect(0,0,512,128);
+ ctx.fillStyle=['#ffdc62','#75e2ff','#ff9ecb','#a6f58d'][style%4];ctx.fillRect(0,0,13,128);
+ ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(['MARKET','COFFEE','AUTO SHOP','SUPERMARKET'][style%4],270,65);
+ const signTex=new T.CanvasTexture(signCanvas);signTex.encoding=T.sRGBEncoding;
+ const signMat=new T.MeshBasicMaterial({map:signTex,side:T.DoubleSide});
+ const sign=new T.Mesh(new T.PlaneGeometry(w*.91,.72),signMat);sign.position.set(0,4.08,front+.18);g.add(sign);
+ // Striped awning and small warm lights above the storefront.
+ const awningColors=[0xffd15c,0xffffff,0x53c6e8,0xff7b8b];
+ for(let k=0;k<8;k++){
+  const awning=new T.Mesh(new T.BoxGeometry(w*.115,.12,.72),mat(awningColors[(k+style)%awningColors.length],.65));
+  awning.position.set(-w*.4+k*w*.115,3.45,front+.42);g.add(awning);
+ }
+ const glow=new T.MeshStandardMaterial({color:0xffe4a8,emissive:0xffc96a,emissiveIntensity:.8});
+ for(let k=-1;k<=1;k++){const bulb=new T.Mesh(new T.SphereGeometry(.09,8,6),glow);bulb.position.set(k*w*.28,3.68,front+.45);g.add(bulb)}
+ // Roof edge and side trim make the shop feel like a real street building.
+ box(g,0,4.78,0,w+.22,.18,d+.2,cityMetal);
+ box(g,-w/2-.03,2.4,0,.12,4.8,d,cityMetal);
  g.position.set(x,0,z);scene.add(g);
 }
 function makePark(x,z){
@@ -127,7 +154,12 @@ for(let x=-210;x<=150;x+=60)for(let z=-210;z<=150;z+=60){
  box(scene,lotX,.025,lotZ,13,.07,12,asphalt);
  for(let k=-4;k<=4;k+=2)box(scene,lotX+k,.075,lotZ, .08,.025,9,cityStripe);
 }
-function tree(x,z){const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3,8),mat(0x68482d));trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new T.Mesh(new T.SphereGeometry(2.2,10,8),treeMats[Math.abs(Math.floor(x*3+z*7))%treeMats.length]);crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
+function tree(x,z){
+ const bark=mat(0x755039,.95),trunk=new T.Mesh(new T.CylinderGeometry(.28,.43,3.3,9),bark);trunk.position.set(x,1.65,z);trunk.castShadow=true;scene.add(trunk);
+ const crownMat=treeMats[Math.abs(Math.floor(x*3+z*7))%treeMats.length];
+ const crown=new T.Mesh(new T.SphereGeometry(2.15,12,10),crownMat);crown.scale.set(1.05,1.12,.98);crown.position.set(x,4.15,z);crown.castShadow=true;scene.add(crown);
+ for(let k=0;k<3;k++){const puff=new T.Mesh(new T.SphereGeometry(.95,9,8),crownMat);puff.position.set(x+(k-1)*1.05,4.1+(k%2)*.42,z+(k===1?.75:-.35));puff.castShadow=true;scene.add(puff)}
+}
 for(let x=-205;x<=205;x+=24)for(let z of [-175,-55,65,185])tree(x,z);
 // Real-city details: paved sidewalks, curbs, zebra crossings, lamps and traffic signals
 const pavement=mat(0xaaa9a0,.95),curb=mat(0xd7d4c9,.9),stripe=mat(0xf4f2e8,.85),lampMetal=mat(0x343c43,.5,.65),lampGlow=new T.MeshStandardMaterial({color:0xffedbd,emissive:0xffd98a,emissiveIntensity:1.1}),signalRed=new T.MeshStandardMaterial({color:0x8b1515,emissive:0xff1616,emissiveIntensity:.65}),signalYellow=new T.MeshStandardMaterial({color:0x887019,emissive:0xffc51b,emissiveIntensity:.5}),signalGreen=new T.MeshStandardMaterial({color:0x145b35,emissive:0x13e66c,emissiveIntensity:.55});
@@ -333,7 +365,7 @@ function setNightMode(on){
 let carId=0,player=makeCar(0);addPlayerLights(player);scene.add(player);player.position.set(0,0,30);player.rotation.y=0;
 let keys={},speed=0,steer=0,camMode=0,totalDistance=0,missionActive=false,missionTime=0,checkpointDone=false;let traffic=[];let cash=Number(localStorage.getItem("cps_cash")??15000),nitro=100,driftPoints=0;const pickups=[];
 function makeTraffic(i){let c=makeCar(i%4);scene.add(c);return {mesh:c,axis:i%2,offset:(i%2? -150:150)+Math.floor(i/2)*24,progress:-190-i*37,speed:9+(i%4)*3}}
-for(let i=0;i<6;i++)traffic.push(makeTraffic(i));
+for(let i=0;i<9;i++)traffic.push(makeTraffic(i));
 
 const pedestrians=[];
 function makePedestrian(i){
@@ -345,7 +377,7 @@ function makePedestrian(i){
  const armMat=shirt;for(const x of [-.3,.3]){const arm=new T.Mesh(new T.BoxGeometry(.11,.48,.12),armMat);arm.position.set(x,1.08,0);g.add(arm)}
  g.userData={legs,phase:i*.8};scene.add(g);return g;
 }
-for(let i=0;i<10;i++){const p=makePedestrian(i);p.position.set(-190+i*38,0,i%2?10.2:-10.2);pedestrians.push(p)}
+for(let i=0;i<14;i++){const p=makePedestrian(i);p.position.set(-190+i*38,0,i%2?10.2:-10.2);pedestrians.push(p)}
 
 const marker=new T.Group();
 const parkLine=new T.MeshBasicMaterial({color:0x20e5ff});
