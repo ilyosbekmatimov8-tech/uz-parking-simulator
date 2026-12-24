@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CAR PARKING MULTIPLAYER 3D</title>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CAR PARKING MULTIPLAYER 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext y=%2250%22 font-size=%2250%22%3E🚘%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
 .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.panel{background:#101b2be8;border:1px solid #ffffff2b;border-radius:13px;padding:10px 13px;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px)}.brand{font-weight:900;letter-spacing:1px}.sub{font-size:10px;color:#b6c9d8;margin-top:4px}.stats{display:flex;gap:7px}.stat{text-align:center;min-width:65px;font-size:10px;color:#b6c9d8}.stat b{display:block;font-size:18px;color:#ffd36a;margin-top:3px}.actions{display:flex;gap:6px;pointer-events:auto}button,select{border:1px solid #ffffff35;border-radius:10px;background:#1c3045;color:white;padding:10px 12px;font-weight:bold;font-size:12px}button:active{transform:scale(.96)}#mission{position:fixed;left:12px;top:82px;max-width:245px;font-size:12px;line-height:1.5}#garage{position:fixed;right:12px;top:82px;pointer-events:auto}#speedbox{position:fixed;right:16px;bottom:110px;text-align:right;text-shadow:0 2px 8px #000;pointer-events:none}#funhud{position:fixed;right:12px;top:82px;display:flex;gap:7px;pointer-events:none}#funhud .panel{text-align:center;font-size:10px;color:#c9d9e8;padding:8px 11px}#funhud b{display:block;color:#ffd36a;font-size:17px;margin-top:3px}#nitro{position:fixed;right:16px;bottom:190px;width:84px;height:45px;background:#0b8bb8eF;border-color:#7de7ff;font-size:12px;touch-action:none}#nitro:active{background:#16c6f3}#mission{z-index:2}#speed{font-size:40px;font-weight:900}#gear{font-size:11px;color:#d7e5f1}#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:30px;font-weight:900;text-shadow:0 3px 15px #000;display:none;text-align:center}#toast small{display:block;font-size:13px}#controls{position:fixed;left:0;right:0;bottom:13px;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}.group{display:flex;gap:8px;pointer-events:auto}.control{width:58px;height:58px;border-radius:17px;font-size:20px;background:#122a40eF;touch-action:none;user-select:none}.pedal{width:70px;height:66px;font-size:12px;background:#12604ceF}.brake{background:#853d38ef}.hint{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);font-size:11px;color:#e2edf5;background:#101b2bd9;padding:7px 11px;border-radius:20px;white-space:nowrap}#location{position:fixed;left:12px;bottom:12px;font-size:10px;color:#d6e3ed;background:#101b2bd9;padding:7px 10px;border-radius:9px}@media(min-width:800px){.hint{bottom:18px}.control{width:55px;height:55px}}
@@ -365,6 +365,22 @@ function update(dt){
  document.getElementById('clock').textContent=String(mins).padStart(2,'0')+':'+String(Math.floor(performance.now()/1000)%60).padStart(2,'0');
 }
 function render(){let offset=camMode===0?new T.Vector3(0,5.4,-11.8):camMode===1?new T.Vector3(0,24,-8):camMode===2?new T.Vector3(10,4.8,-8.5):new T.Vector3(0,2.35,1.15);offset.applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y);const target=player.position.clone().add(offset);const follow=camMode===3?.32:.075;cam.position.lerp(target,follow);const look=player.position.clone();if(camMode===3){look.add(new T.Vector3(0,1.5,15).applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y));cam.fov=78}else{look.y+=.95+Math.min(Math.abs(speed)*.018,.7);cam.fov=66+Math.min(Math.abs(speed)*.12,7)}cam.updateProjectionMatrix();cam.lookAt(look);renderer.render(scene,cam)}
+// Diagnostic safety net: identify the exact geometry if a NaN appears later.
+const originalComputeBoundingSphere=T.BufferGeometry.prototype.computeBoundingSphere;
+T.BufferGeometry.prototype.computeBoundingSphere=function(){
+ const pos=this.attributes&&this.attributes.position;
+ if(pos&&pos.array){
+  let bad=-1;
+  for(let i=0;i<pos.array.length;i++){if(!Number.isFinite(pos.array[i])){bad=i;break;}}
+  if(bad>=0){
+   if(!this.userData.nanReported){console.error('[CAR PARKING DEBUG] Invalid geometry:',this.type||'BufferGeometry','id='+this.id,'position index='+bad,'value='+pos.array[bad]);this.userData.nanReported=true;}
+   for(let i=0;i<pos.array.length;i++)if(!Number.isFinite(pos.array[i]))pos.array[i]=0;
+   pos.needsUpdate=true;
+   this.boundingSphere=null;
+  }
+ }
+ return originalComputeBoundingSphere.call(this);
+};
 // Validate all generated mesh buffers before the first frame. Invalid vertices are
 // neutralized so Three.js cannot propagate NaN bounds into the renderer.
 let repairedGeometryCount=0;
