@@ -5,7 +5,7 @@
 .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.panel{background:#101b2be8;border:1px solid #ffffff2b;border-radius:13px;padding:10px 13px;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px)}.brand{font-weight:900;letter-spacing:1px}.sub{font-size:10px;color:#b6c9d8;margin-top:4px}.stats{display:flex;gap:7px}.stat{text-align:center;min-width:65px;font-size:10px;color:#b6c9d8}.stat b{display:block;font-size:18px;color:#ffd36a;margin-top:3px}.actions{display:flex;gap:6px;pointer-events:auto}button,select{border:1px solid #ffffff35;border-radius:10px;background:#1c3045;color:white;padding:10px 12px;font-weight:bold;font-size:12px}button:active{transform:scale(.96)}#mission{position:fixed;left:12px;top:82px;max-width:245px;font-size:12px;line-height:1.5}#garage{position:fixed;right:12px;top:82px;pointer-events:auto}#speedbox{position:fixed;right:16px;bottom:110px;text-align:right;text-shadow:0 2px 8px #000;pointer-events:none}#funhud{position:fixed;right:12px;top:82px;display:flex;gap:7px;pointer-events:none}#funhud .panel{text-align:center;font-size:10px;color:#c9d9e8;padding:8px 11px}#funhud b{display:block;color:#ffd36a;font-size:17px;margin-top:3px}#nitro{position:fixed;right:16px;bottom:190px;width:84px;height:45px;background:#0b8bb8eF;border-color:#7de7ff;font-size:12px;touch-action:none}#nitro:active{background:#16c6f3}#mission{z-index:2}#speed{font-size:40px;font-weight:900}#gear{font-size:11px;color:#d7e5f1}#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:30px;font-weight:900;text-shadow:0 3px 15px #000;display:none;text-align:center}#toast small{display:block;font-size:13px}#controls{position:fixed;left:0;right:0;bottom:13px;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}.group{display:flex;gap:8px;pointer-events:auto}.control{width:58px;height:58px;border-radius:17px;font-size:20px;background:#122a40eF;touch-action:none;user-select:none}.pedal{width:70px;height:66px;font-size:12px;background:#12604ceF}.brake{background:#853d38ef}.hint{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);font-size:11px;color:#e2edf5;background:#101b2bd9;padding:7px 11px;border-radius:20px;white-space:nowrap}#location{position:fixed;left:12px;bottom:12px;font-size:10px;color:#d6e3ed;background:#101b2bd9;padding:7px 10px;border-radius:9px}@media(min-width:800px){.hint{bottom:18px}.control{width:55px;height:55px}}
 </style></head><body><div id="game"></div>
 <div class="hud"><div class="panel"><div class="brand">🚘 CAR PARKING 3D</div><div class="sub">PARKING SIMULATOR • 3D</div></div><div class="stats"><div class="panel stat">HOLAT<b id="mode">ERKIN</b></div><div class="panel stat">MASOFA<b id="distance">0.0 km</b></div><div class="panel stat">VAQT<b id="clock">12:00</b></div></div><div class="actions"><button id="camera">📷 KAMERA</button><button id="night">🌙 TUN</button><button id="reset">↻</button></div></div>
-<div id="mission" class="panel">🅿️ <b>Parkovka sinovi</b><br>Ko‘k joyga boring, mashinani to‘g‘ri joylashtiring va to‘liq to‘xtang.</div>
+<div id="mission" class="panel">🅿️ <b>Parkovka sinovi</b><br>Ko‘k joyga boring, mashinani to‘g‘ri joylashtiring va to‘liq to‘xtang.<br>🔧 Yashil servisda mashinani ta’mirlang va nitroni to‘ldiring.</div>
 <div id="garage" class="panel">🚗 <select id="cars"><option value="0">Cobalt</option><option value="1">Gentra</option><option value="2">Malibu</option><option value="3">Sport</option></select></div>
 <div id="speedbox"><div id="speed">0</div><div id="gear">KM/H · N</div></div><div id="funhud"><div class="panel">💰 HISOB<b id="cash">0</b></div><div class="panel">⚡ NITRO<b id="nitrolevel">100%</b></div></div><button id="nitro" data-key="nitro">⚡ NITRO</button><div id="toast"></div>
 <div class="hint">WASD / strelkalar • SHIFT — NITRO • C — kamera • SPACE — tormoz</div><div id="location">📍 TOSHKENT • PARKING ZONE</div>
@@ -261,6 +261,17 @@ function parkMark(x,z,w,d){const a=box(marker,x,.045,z-d/2,w,.045,.13,parkLine);
 parkMark(0,0,3.1,6.2);
 const parkLabel=new T.Mesh(new T.BoxGeometry(1.1,.05,.25),new T.MeshBasicMaterial({color:0xffffff}));parkLabel.position.set(0,.06,0);marker.add(parkLabel);
 marker.position.set(60,0,20);scene.add(marker);
+// Repair and nitro service station: green illuminated workshop beside the avenue.
+const service=new T.Group();
+const serviceBase=mat(0x1d6849,.72),serviceGlow=new T.MeshStandardMaterial({color:0x4dff9a,emissive:0x16d96c,emissiveIntensity:1.35});
+box(service,0,.08,0,13,.16,10,serviceBase);
+box(service,0,.19,0,2.4,.08,7.2,white);
+box(service,0,.19,0,7.2,.08,2.4,white);
+box(service,0,1.5,0,.65,2.5,.65,serviceGlow);
+box(service,0,1.5,0,2.5,.65,.65,serviceGlow);
+const serviceSign=new T.Mesh(new T.BoxGeometry(5,.12,.5),serviceGlow);serviceSign.position.set(0,3.4,0);service.add(serviceSign);
+service.position.set(-60,0,20);scene.add(service);
+let serviceCooldown=0;
  // Collectible street coins: bright rotating tokens placed along the roads.
  const coinMat=new T.MeshStandardMaterial({color:0xffd43b,metalness:.82,roughness:.2,emissive:0x8a5200,emissiveIntensity:.45});
  function placeCoin(c,i){const spots=[[-60,0],[-120,60],[60,-120],[120,0],[0,120],[180,60],[-180,-60],[60,180],[0,-180],[-120,-120],[120,120],[180,-120]];const p=spots[i%spots.length];c.position.set(p[0],1.25,p[1]);c.userData.active=true;c.visible=true;}
@@ -334,10 +345,20 @@ function update(dt){
   if(gap<3.5){
    if(Math.abs(speed)>5)crashCar(Math.min(.78,Math.abs(speed)/62),true);
    speed*=.16;player.userData.sideSlip*=.25;
-   const push=player.position.clone().sub(t.mesh.position).normalize();
-   player.position.add(push.multiplyScalar(.35));
+   const push=player.position.clone().sub(t.mesh.position);
+   // Two cars can occupy the exact same point; never normalize a zero vector.
+   if(push.lengthSq()<1e-8){push.set(t.axis===0?1:0,0,t.axis===1?1:0)}
+   push.normalize();player.position.add(push.multiplyScalar(.35));
   }
  });
+ // Service station repairs damage and replenishes nitro when the car is nearly stopped.
+ if(serviceCooldown>0)serviceCooldown-=dt;
+ if(player.position.distanceTo(service.position)<7&&Math.abs(speed)<2&&serviceCooldown<=0){
+  const hadDamage=player.userData.damage>0,hadNitro=nitro<99;
+  if(hadDamage)repairCar();nitro=100;serviceCooldown=2.5;
+  if(hadDamage||hadNitro){document.getElementById('toast').innerHTML='🔧 SERVIS!<small>Mashina ta’mirlandi · Nitro 100%</small>';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',1500)}
+ }
+ if(!keys.nitro)nitro=Math.min(100,nitro+dt*2.2);
  // Drift scoring rewards controlled cornering; coins reward exploring the city.
  if(Math.abs(speed)>17&&Math.abs(steer)>.48){driftPoints+=dt*(Math.abs(speed)*.75);if(Math.floor(driftPoints/30)>Math.floor((driftPoints-dt*Math.abs(speed)*.75)/30)){cash+=5;document.getElementById('toast').innerHTML='🔥 DRIFT BONUS +5';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',650);}}
  pickups.forEach((c,i)=>{if(c.userData.active){c.rotation.z+=dt*2.5;c.position.y=1.2+Math.sin(performance.now()*.003+i)*.16;if(c.position.distanceTo(player.position)<3.2){c.userData.active=false;c.visible=false;cash+=25;document.getElementById('toast').innerHTML='🪙 +25 TANGA!';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',900);setTimeout(()=>placeCoin(c,(i+Math.floor(Math.random()*5)+1)%12),4500);}}});
@@ -349,7 +370,7 @@ function update(dt){
   const near=player.position.distanceTo(marker.position)<2.35;
   const aligned=Math.abs(Math.sin(player.rotation.y))<.16;
   if(near&&Math.abs(speed)<1.1&&aligned){
-   missionActive=false;document.getElementById('mode').textContent='ZO‘R';
+   missionActive=false;cash+=100;document.getElementById('cash').textContent=cash;document.getElementById('mode').textContent='ZO‘R';
    document.getElementById('mission').innerHTML='🏆 <b>Parkovka muvaffaqiyatli!</b><br>Mashina joyga to‘g‘ri qo‘yildi. Yangi urinish uchun qayta joylash tugmasini bosing.';
    document.getElementById('toast').innerHTML='🏆 PARKOVKA BAJARILDI!';document.getElementById('toast').style.display='block';
    setTimeout(()=>document.getElementById('toast').style.display='none',2400);
