@@ -172,6 +172,45 @@ for(let x=-150;x<=150;x+=60)for(let z=-150;z<=150;z+=60){
  box(scene,bx,1.05,bz+12.2,7,1.7,.09,glass);
 }
 
+
+// Cinematic city atmosphere: layered clouds, skyline silhouettes and illuminated city billboards.
+const clouds=[];
+function makeCloud(x,y,z,scale=1){
+ const g=new T.Group(),cloudMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
+ [[0,0,0,4.8],[3.2,.45,.2,3.6],[-3,.25,.1,3.2],[1.2,1.25,0,3.1],[-1.7,1,.1,2.7]].forEach(a=>{
+  const puff=new T.Mesh(new T.SphereGeometry(a[3],10,8),cloudMat);
+  puff.scale.set(1,.48,.72);puff.position.set(a[0],a[1],a[2]);g.add(puff);
+ });
+ g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);clouds.push(g);
+}
+[[-150,54,-100,.9],[-55,62,-175,1.15],[55,57,-130,.8],[155,64,-45,1.05],[-175,59,75,1],[5,68,145,1.1],[145,58,165,.85]].forEach(c=>makeCloud(...c));
+// Distant low-rise skyline gives the city a visible horizon.
+for(let i=0;i<42;i++){
+ const angle=i/42*Math.PI*2,rad=255+(i%4)*7,h=13+(i*17%29),w=8+(i%3)*3;
+ const b=new T.Mesh(new T.BoxGeometry(w,h,w),facadeMats[i%facadeMats.length]);
+ b.position.set(Math.cos(angle)*rad,h/2-1,Math.sin(angle)*rad);b.material=facadeMats[i%facadeMats.length];scene.add(b);
+ for(let yy=3;yy<h-2;yy+=4){
+  const win=new T.Mesh(new T.BoxGeometry(w*.65,.75,.12),windowMats[i%windowMats.length]);
+  win.position.set(b.position.x,yy,b.position.z+Math.sin(angle)*(w/2+.08));scene.add(win);
+ }
+}
+// Canvas-made Uzbek street signs and billboards (crisp text without external assets).
+function makeBillboard(x,z,rot,label,sub){
+ const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');
+ const grad=ctx.createLinearGradient(0,0,512,192);grad.addColorStop(0,'#073b59');grad.addColorStop(1,'#087f75');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,512,192);ctx.strokeStyle='#ffffff';ctx.lineWidth=8;ctx.strokeRect(8,8,496,176);
+ ctx.fillStyle='#ffffff';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText(label,256,86);
+ ctx.font='bold 25px Arial';ctx.fillStyle='#d7f6ee';ctx.fillText(sub,256,137);
+ const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;
+ const board=new T.Mesh(new T.PlaneGeometry(9,3.375),new T.MeshStandardMaterial({map:tex,emissive:0x18313b,emissiveIntensity:.25,side:T.DoubleSide}));
+ const frame=new T.Group();board.position.y=6.1;frame.add(board);
+ for(const px of [-3.5,3.5]){const post=new T.Mesh(new T.CylinderGeometry(.11,.14,6,8),lampMetal);post.position.set(px,3,0);frame.add(post)}
+ frame.position.set(x,0,z);frame.rotation.y=rot;scene.add(frame);
+}
+makeBillboard(-25,-11.5,0,'TOSHKENT','XUSH KELIBSIZ');
+makeBillboard(115,11.5,Math.PI,'AVTO CITY','EHTIYOT BO‘LING');
+makeBillboard(11.5,-95,Math.PI/2,'UZBEKISTAN','YO‘LLAR HAMMA UCHUN');
+
 // Simple car model with headlights, glass, wheels
 const colors=[0x087fd1,0x354b62,0xc51f43,0xffa900],names=['Cobalt','Gentra','Malibu','Sport'];
 function makeCar(i){
@@ -351,6 +390,7 @@ let raceActive=false,raceIndex=0,raceTime=100;
 function startRace(){raceActive=true;raceIndex=0;raceTime=100;missionActive=false;raceMarkers.forEach((m,i)=>m.visible=i===0);document.getElementById('mode').textContent='POYGA';document.getElementById('mission').innerHTML='🏁 <b>Shahar poygasi</b><br>Yorqin halqalardan ketma-ket o‘ting! 100 soniya ichida marraga yeting.';showToast('🏁 POYGA BOSHLANDI!')}
 
 function update(dt){
+ clouds.forEach((c,i)=>{c.position.x+=dt*(1.1+i%3*.25);if(c.position.x>285)c.position.x=-285;});
  const signalPhase=Math.floor(performance.now()/6500)%3;signalRed.emissiveIntensity=signalPhase===0?1.2:.025;signalYellow.emissiveIntensity=signalPhase===1?1.1:.025;signalGreen.emissiveIntensity=signalPhase===2?1.2:.025;
  pedestrians.forEach((p,i)=>{p.userData.phase+=dt*3.2;p.position.x+=dt*(i%2?1:-1)*1.05;if(p.position.x>205)p.position.x=-205;if(p.position.x< -205)p.position.x=205;p.rotation.y=i%2?Math.PI/2:-Math.PI/2;p.userData.legs.forEach((leg,j)=>{leg.rotation.x=Math.sin(p.userData.phase+j*Math.PI)*.42})});
  if(player.userData.crashCooldown>0)player.userData.crashCooldown-=dt;
