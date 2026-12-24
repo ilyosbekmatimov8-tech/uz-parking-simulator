@@ -365,7 +365,30 @@ function update(dt){
  document.getElementById('clock').textContent=String(mins).padStart(2,'0')+':'+String(Math.floor(performance.now()/1000)%60).padStart(2,'0');
 }
 function render(){let offset=camMode===0?new T.Vector3(0,5.4,-11.8):camMode===1?new T.Vector3(0,24,-8):camMode===2?new T.Vector3(10,4.8,-8.5):new T.Vector3(0,2.35,1.15);offset.applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y);const target=player.position.clone().add(offset);const follow=camMode===3?.32:.075;cam.position.lerp(target,follow);const look=player.position.clone();if(camMode===3){look.add(new T.Vector3(0,1.5,15).applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y));cam.fov=78}else{look.y+=.95+Math.min(Math.abs(speed)*.018,.7);cam.fov=66+Math.min(Math.abs(speed)*.12,7)}cam.updateProjectionMatrix();cam.lookAt(look);renderer.render(scene,cam)}
-let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// Validate all generated mesh buffers before the first frame. Invalid vertices are
+// neutralized so Three.js cannot propagate NaN bounds into the renderer.
+let repairedGeometryCount=0;
+scene.traverse(obj=>{
+ const g=obj.geometry;if(!g||!g.attributes)return;
+ for(const name in g.attributes){
+  const attr=g.attributes[name],array=attr.array;
+  let changed=false;
+  for(let n=0;n<array.length;n++){if(!Number.isFinite(array[n])){array[n]=0;changed=true;}}
+  if(changed){attr.needsUpdate=true;repairedGeometryCount++;}
+ }
+ if(repairedGeometryCount&&g.boundingSphere)g.boundingSphere=null;
+});
+function keepFiniteDrivingState(){
+ if(!Number.isFinite(speed))speed=0;
+ if(!Number.isFinite(steer))steer=0;
+ if(!Number.isFinite(player.position.x)||!Number.isFinite(player.position.y)||!Number.isFinite(player.position.z)){
+  player.position.set(0,0,30);speed=0;steer=0;
+ }
+ if(!Number.isFinite(player.rotation.x)||!Number.isFinite(player.rotation.y)||!Number.isFinite(player.rotation.z)){
+  player.rotation.set(0,0,0);speed=0;steer=0;
+ }
+}
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);keepFiniteDrivingState();render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 document.getElementById('reset').onclick=reset;document.getElementById('nitro').addEventListener('pointerdown',e=>{e.preventDefault();keys.nitro=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>document.getElementById('nitro').addEventListener(ev,()=>keys.nitro=false));document.getElementById('camera').onclick=()=>camMode=(camMode+1)%4;document.getElementById('night').onclick=()=>setNightMode(!nightMode);document.getElementById('cars').onchange=e=>swapCar(+e.target.value);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%4;if(e.key==='Shift')keys.nitro=true;if(e.key.toLowerCase()==='r')reset()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')keys.nitro=false});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
