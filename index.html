@@ -175,9 +175,9 @@ function makeCar(i){
  const addLine=(pts,color=0x101820,opacity=.8)=>{const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.Line(g,new T.LineBasicMaterial({color,transparent:true,opacity}));root.add(l)};
  // Lower body, bonnet, boot and shaped bumpers
  const lowerShape=new T.Shape();lowerShape.moveTo(-wide*.48,.02);lowerShape.quadraticCurveTo(-wide*.55,.02,-wide*.5,.16);lowerShape.lineTo(-wide*.47,.42);lowerShape.quadraticCurveTo(-wide*.45,.53,-wide*.32,.54);lowerShape.lineTo(wide*.32,.54);lowerShape.quadraticCurveTo(wide*.45,.53,wide*.47,.42);lowerShape.lineTo(wide*.5,.16);lowerShape.quadraticCurveTo(wide*.55,.02,wide*.48,.02);lowerShape.closePath();const lowerGeo=new T.ExtrudeGeometry(lowerShape,{depth:4.35,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055});lowerGeo.translate(0,0,-2.175);const lowerMesh=new T.Mesh(lowerGeo,body);lowerMesh.position.y=.39;lowerMesh.castShadow=true;lowerMesh.receiveShadow=true;root.add(lowerMesh);
- box(root,0,.88,1.42,wide*.96,.22,1.08,body);
- box(root,0,.86,-1.5,wide*.96,.2,.92,body);
- box(root,0,.55,2.22,wide*1.04,.2,.2,trim);box(root,0,.55,-2.22,wide*1.04,.2,.2,trim);
+ const hoodMesh=box(root,0,.88,1.42,wide*.96,.22,1.08,body);
+ const trunkMesh=box(root,0,.86,-1.5,wide*.96,.2,.92,body);
+ const frontBumper=box(root,0,.55,2.22,wide*1.04,.2,.2,trim);const rearBumper=box(root,0,.55,-2.22,wide*1.04,.2,.2,trim);
  box(root,0,.61,2.31,.86,.13,.055,trim);box(root,0,.61,-2.31,.78,.13,.055,trim);
  // Cabin, windshield, rear glass and roof
  const cabinShape=new T.Shape();cabinShape.moveTo(-.79,0);cabinShape.quadraticCurveTo(-.84,0,-.78,.13);cabinShape.lineTo(-.66,.58);cabinShape.quadraticCurveTo(-.62,.68,-.5,.68);cabinShape.lineTo(.5,.68);cabinShape.quadraticCurveTo(.62,.68,.66,.58);cabinShape.lineTo(.78,.13);cabinShape.quadraticCurveTo(.84,0,.79,0);cabinShape.closePath();const cabinGeo=new T.ExtrudeGeometry(cabinShape,{depth:2.24,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035});cabinGeo.translate(0,0,-1.12);const cabinMesh=new T.Mesh(cabinGeo,trim);cabinMesh.position.set(0,.91,-.18);cabinMesh.castShadow=true;root.add(cabinMesh);
@@ -231,7 +231,7 @@ function makeCar(i){
  }
  const steeringWheel=new T.Mesh(new T.TorusGeometry(.27,.035,10,28),rim);steeringWheel.position.set(-.48,1.17,.72);root.add(steeringWheel);
  const steeringColumn=new T.Mesh(new T.CylinderGeometry(.055,.07,.34,10),dark);steeringColumn.position.set(-.48,1.02,.72);steeringColumn.rotation.x=.55;root.add(steeringColumn);
- const shadow=new T.Mesh(new T.CircleGeometry(2.25,32),new T.MeshBasicMaterial({color:0x05090d,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.035;root.add(shadow);root.userData={wheels,steeringWheel,shadow};return root
+ const shadow=new T.Mesh(new T.CircleGeometry(2.25,32),new T.MeshBasicMaterial({color:0x05090d,transparent:true,opacity:.28,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.035;root.add(shadow);root.userData={wheels,steeringWheel,shadow,hoodMesh,trunkMesh,frontBumper,rearBumper,damage:0,crashCooldown:0};return root
 }
 function addPlayerLights(car){
  const lamps=[],beams=[];
@@ -261,10 +261,12 @@ function parkMark(x,z,w,d){const a=box(marker,x,.045,z-d/2,w,.045,.13,parkLine);
 parkMark(0,0,3.1,6.2);
 const parkLabel=new T.Mesh(new T.BoxGeometry(1.1,.05,.25),new T.MeshBasicMaterial({color:0xffffff}));parkLabel.position.set(0,.06,0);marker.add(parkLabel);
 marker.position.set(60,0,20);scene.add(marker);
-function reset(){player.position.set(0,0,30);player.rotation.y=0;speed=0;steer=0;missionActive=false;document.getElementById('mode').textContent='ERKIN';}
+function repairCar(){const u=player.userData;u.damage=0;u.hoodMesh.scale.set(1,1,1);u.hoodMesh.position.set(0,.88,1.42);u.trunkMesh.scale.set(1,1,1);u.frontBumper.scale.set(1,1,1);u.frontBumper.position.set(0,.55,2.22);u.rearBumper.scale.set(1,1,1);u.rearBumper.position.set(0,.55,-2.22);u.crashCooldown=0;}
+function crashCar(amount,front=true){const u=player.userData;if(u.damage>=1||u.crashCooldown>0)return;u.damage=Math.min(1,u.damage+amount);u.crashCooldown=1.1;const d=u.damage;if(front){u.hoodMesh.scale.y=1-d*.48;u.hoodMesh.scale.z=1-d*.14;u.hoodMesh.position.y=.88-d*.12;u.frontBumper.position.z=2.22-d*.34;u.frontBumper.position.y=.55-d*.1;u.frontBumper.scale.y=1-d*.3;}else{u.trunkMesh.scale.y=1-d*.35;u.trunkMesh.scale.z=1-d*.1;u.rearBumper.position.z=-2.22+d*.32;u.rearBumper.position.y=.55-d*.08;u.rearBumper.scale.y=1-d*.3;}document.getElementById('toast').innerHTML='💥 URILISH!<small>Mashina shikastlandi</small>';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',1000);}
+function reset(){player.position.set(0,0,30);player.rotation.y=0;speed=0;steer=0;repairCar();missionActive=false;document.getElementById('mode').textContent='ERKIN';}
 function swapCar(i){scene.remove(player);carId=i;player=makeCar(i);addPlayerLights(player);scene.add(player);setNightMode(nightMode);reset();document.getElementById('mission').innerHTML='🚘 <b>'+names[i]+'</b> tanlandi. Shahar bo‘ylab erkin haydang!'}
 function startMission(){missionActive=true;missionTime=120;checkpointDone=false;document.getElementById('mode').textContent='PARK';document.getElementById('mission').innerHTML='🅿️ <b>Parkovka vazifasi</b><br>Ko‘k chiziqlar ichiga sekin kiring. Mashina tekis tursin va to‘liq to‘xtang.'}
-function update(dt){const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake,L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;const prev=player.position.clone();const throttle=gas?1:0,brake=br||keys[' ']?1:0;
+function update(dt){if(player.userData.crashCooldown>0)player.userData.crashCooldown-=dt;const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arrowdown||keys.brake,L=keys.a||keys.arrowleft||keys.left,R=keys.d||keys.arrowright||keys.right;const prev=player.position.clone();const throttle=gas?1:0,brake=br||keys[' ']?1:0;
  if(throttle){if(speed<0)speed=Math.min(0,speed+dt*23);else speed=Math.min(54,speed+dt*(speed<12?17:9))}
  else if(brake){if(speed>0)speed=Math.max(0,speed-dt*29);else speed=Math.max(-13,speed-dt*12)}
  else speed*=Math.pow(speed>.2?.994:.985,dt*60);
@@ -273,10 +275,10 @@ function update(dt){const gas=keys.w||keys.arrowup||keys.gas,br=keys.s||keys.arr
  const wheelBase=2.72;let yawRate=(speed/wheelBase)*Math.tan(steeringAngle);const gripLimit=7.8/Math.max(Math.abs(speed),2);yawRate=Math.max(-gripLimit,Math.min(gripLimit,yawRate));
  player.rotation.y+=yawRate*dt;player.rotation.z+=(-steer*speedFactor*.018-player.rotation.z)*(1-Math.exp(-dt*4));player.position.y=.018+Math.sin(performance.now()*.012)*Math.min(Math.abs(speed)/120,.012);
  player.position.x+=Math.sin(player.rotation.y)*speed*dt;player.position.z+=Math.cos(player.rotation.y)*speed*dt;
- player.position.x=Math.max(-218,Math.min(218,player.position.x));player.position.z=Math.max(-218,Math.min(218,player.position.z));totalDistance+=player.position.distanceTo(prev);
+ if(Math.abs(player.position.x)>216||Math.abs(player.position.z)>216){if(Math.abs(speed)>7)crashCar(.28,player.position.z>prev.z);speed*=-.18;player.position.copy(prev);}player.position.x=Math.max(-218,Math.min(218,player.position.x));player.position.z=Math.max(-218,Math.min(218,player.position.z));totalDistance+=player.position.distanceTo(prev);
  player.userData.wheels.forEach(w=>{w.pivot.rotation.x+=speed*dt*2.35;if(w.front){const ackermann=w.pivot.position.x<0?1.06:.94;w.pivot.rotation.y=steeringAngle*ackermann}else w.pivot.rotation.y=0});
  if(player.userData.steeringWheel)player.userData.steeringWheel.rotation.z=-steer*1.25;
-traffic.forEach(t=>{t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;if(t.axis===0){t.mesh.position.set(t.progress,0,t.offset);t.mesh.rotation.y=Math.PI/2}else{t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0}if(t.mesh.position.distanceTo(player.position)<3.4){speed*=.88}});
+traffic.forEach(t=>{t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;if(t.axis===0){t.mesh.position.set(t.progress,0,t.offset);t.mesh.rotation.y=Math.PI/2}else{t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0}if(t.mesh.position.distanceTo(player.position)<3.4){if(Math.abs(speed)>7)crashCar(Math.min(.72,Math.abs(speed)/75),true);speed*=.18; t.mesh.position.x+=(t.mesh.position.x-player.position.x)*.65;t.mesh.position.z+=(t.mesh.position.z-player.position.z)*.65;}});
 if(!missionActive&&player.position.distanceTo(marker.position)<12)startMission();
 if(missionActive){
  missionTime-=dt;
