@@ -42,7 +42,12 @@ for(const v of roadLines){box(scene,v,-.06,0,15,.12,430,asphalt);box(scene,0,-.0
 const facadeMats=[mat(0xffc36b,.78),mat(0x65c4e8,.68),mat(0xffe2a1,.78),mat(0xb8c6c9,.8),mat(0xf08d78,.76),mat(0xe3f0df,.78),mat(0xa99be0,.74),mat(0x9acb79,.78),mat(0xf0b6dc,.74),mat(0x65bfae,.72),mat(0xe8c49a,.8),mat(0xa9c8ef,.74)];
 const windowMats=[mat(0x173e59,.16,.28),mat(0x28566d,.18,.24),mat(0x102f45,.16,.3),mat(0x39718a,.2,.22),mat(0x6b8794,.18,.2)];
 const roofMats=[mat(0x626d72,.82),mat(0x918f84,.82),mat(0x505e67,.78)];
+function keepBuildingOffRoad(value,halfSize){
+ const road=Math.round(value/60)*60,delta=value-road,minClearance=7.5+halfSize+4;
+ return Math.abs(delta)<minClearance?road+(delta<0?-1:1)*minClearance:value;
+}
 function makeBuilding(x,z,w,d,h,style=0){
+ x=keepBuildingOffRoad(x,w/2);z=keepBuildingOffRoad(z,d/2);
  const g=new T.Group(),fac=facadeMats[(Math.abs(x*7+z*3)+style)%facadeMats.length],win=windowMats[(Math.abs(x+z)+style)%windowMats.length];
  box(g,0,h/2,0,w,h,d,fac);
  // Horizontal floor bands and recessed-looking window rows on all sides
@@ -66,6 +71,7 @@ function makeBuilding(x,z,w,d,h,style=0){
  g.position.set(x,0,z);scene.add(g);
 }
 function makeShop(x,z,w,d,style){
+ x=keepBuildingOffRoad(x,w/2);z=keepBuildingOffRoad(z,d/2);
  const g=new T.Group(),fac=facadeMats[(style+1)%facadeMats.length],front=d/2;
  const signColor=citySignMats[style%citySignMats.length];
  box(g,0,2.4,0,w,4.8,d,fac);
@@ -358,23 +364,23 @@ function makeCar(i){
  for(const s of [-1,1])for(const z of [-.75,.42]){box(root,s*.48,.99,z,.42,.48,.42,dark);box(root,s*.48,1.23,z-.12,.42,.12,.16,trim)}
  let wheels=[];
  for(const x of [-1.08,1.08])for(const z of [-1.48,1.48]){
-  const pivot=new T.Group();pivot.position.set(x,.43,z);root.add(pivot);
-  // Rubber tyre with sidewall rings, tread blocks, brake disc and detailed alloy rim.
-  const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.31,40,1),tire);w.rotation.z=Math.PI/2;pivot.add(w);
+  const pivot=new T.Group();pivot.position.set(x,.46,z);pivot.rotation.order='YXZ';root.add(pivot);
+  // Properly centered road tyres with aligned alloy rims and a stable steering pivot.
+  const w=new T.Mesh(new T.CylinderGeometry(.46,.46,.34,40,1),tire);w.rotation.z=Math.PI/2;pivot.add(w);
   for(const side of [-1,1]){
-   const sideRing=new T.Mesh(new T.TorusGeometry(.335,.018,7,32),trim);sideRing.rotation.y=Math.PI/2;sideRing.position.x=side*.158;pivot.add(sideRing);
-   const bead=new T.Mesh(new T.TorusGeometry(.285,.012,6,32),rim);bead.rotation.y=Math.PI/2;bead.position.x=side*.164;pivot.add(bead);
+   const sideRing=new T.Mesh(new T.TorusGeometry(.37,.018,7,32),trim);sideRing.rotation.y=Math.PI/2;sideRing.position.x=side*.173;pivot.add(sideRing);
+   const bead=new T.Mesh(new T.TorusGeometry(.315,.012,6,32),rim);bead.rotation.y=Math.PI/2;bead.position.x=side*.177;pivot.add(bead);
   }
   for(let k=0;k<12;k++){
    const a=k*Math.PI*2/12;
    const tread=new T.Mesh(new T.BoxGeometry(.19,.035,.075),trim);
    tread.position.set(0,Math.sin(a)*.414,Math.cos(a)*.414);tread.rotation.x=a;pivot.add(tread);
   }
-  const disc=new T.Mesh(new T.CylinderGeometry(.235,.235,.035,32),mat(0x777f84,.48,.82));disc.rotation.z=Math.PI/2;disc.position.x=.105;pivot.add(disc);
+  const disc=new T.Mesh(new T.CylinderGeometry(.265,.265,.035,32),mat(0x777f84,.48,.82));disc.rotation.z=Math.PI/2;disc.position.x=.105;pivot.add(disc);
   const caliper=new T.Mesh(new T.BoxGeometry(.105,.22,.16),mat(0x9d2929,.42,.55));caliper.position.set(.13,.17,.13);pivot.add(caliper);
-  const hub=new T.Mesh(new T.CylinderGeometry(.255,.255,.325,32),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
-  const inner=new T.Mesh(new T.CylinderGeometry(.16,.16,.335,24),trim);inner.rotation.z=Math.PI/2;pivot.add(inner);
-  const cap=new T.Mesh(new T.CylinderGeometry(.085,.085,.35,20),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
+  const hub=new T.Mesh(new T.CylinderGeometry(.285,.285,.355,32),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);
+  const inner=new T.Mesh(new T.CylinderGeometry(.18,.18,.365,24),trim);inner.rotation.z=Math.PI/2;pivot.add(inner);
+  const cap=new T.Mesh(new T.CylinderGeometry(.095,.095,.375,20),chrome);cap.rotation.z=Math.PI/2;pivot.add(cap);
   for(let k=0;k<5;k++){
    const a=k*Math.PI*2/5;
    const spoke=box(pivot,0,0,0,.065,.29,.075,chrome);
@@ -566,7 +572,7 @@ function update(dt){
   }else if(w.front){w.pivot.rotation.y=0;}
   else{w.pivot.rotation.y=0;}
   // Subtle suspension movement follows road speed without wobbling the wheel.
-  if(w.front)w.pivot.position.y=.43+Math.sin(performance.now()*.012+(w.pivot.position.x>0?1:0))*Math.min(Math.abs(speed)/9000,.012);
+  if(w.front)w.pivot.position.y=.46+Math.sin(performance.now()*.012+(w.pivot.position.x>0?1:0))*Math.min(Math.abs(speed)/12000,.006);
  });
  if(player.userData.steeringWheel){
   const targetWheelTurn=-steeringAngle*2.15;
