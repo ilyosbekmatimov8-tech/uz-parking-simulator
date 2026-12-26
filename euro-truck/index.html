@@ -63,6 +63,51 @@ for(let z=30;z>-1450;z-=18){meshBox(scene,.16,.035,8,mats.stripe,0,.05,z)}
 for(let i=0;i<120;i++){const z=25-i*13;const side=i%2?1:-1;const x=side*(19+Math.random()*65);const hill=new THREE.Mesh(new THREE.ConeGeometry(12+Math.random()*18,10+Math.random()*22,6),material(i%3?0xa99b78:0x8e906a));hill.position.set(x,3,z-35);hill.scale.z=1.7;scene.add(hill);
 if(i%2===0){const tx=side*(13+Math.random()*8);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,3,7),material(0x65482c));trunk.position.set(tx,1.5,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random(),8,6),material(0x4f713e));crown.position.set(tx,4,z);crown.castShadow=true;scene.add(crown)}
 if(i%6===0){const bx=side*(24+Math.random()*20);const bh=4+Math.random()*3;meshBox(scene,8,bh,7,material(i%12?0xcbb897:0xd5d0c4),bx,bh/2,z-15);const roof=new THREE.Mesh(new THREE.ConeGeometry(6,2,4),material(0x914d37));roof.position.set(bx,bh+1,z-15);roof.rotation.y=Math.PI/4;scene.add(roof)}}
+
+// Roadside town district: Uzbek homes, shops and low-rise apartment blocks.
+const facadeColors=[0xd9c6a6,0xe5dfd1,0xc8b99d,0xd5b7a0,0xb9c4c1,0xe0cfb4];
+const windowMat=new THREE.MeshStandardMaterial({color:0x42677a,roughness:.22,metalness:.25});
+const litWindowMat=new THREE.MeshStandardMaterial({color:0xffd99a,emissive:0x8a5420,emissiveIntensity:.22,roughness:.35});
+const roofMats=[material(0x914c3b,.85),material(0x777d80,.8),material(0x6b5144,.9)];
+const signMats=[material(0x1e5a79,.55),material(0x8d332b,.55),material(0x356b4a,.55)];
+for(let i=0;i<42;i++){
+ const side=i%2===0?-1:1;
+ const z=12-i*34-(i%3)*8;
+ const width=8+Math.random()*5,depth=8+Math.random()*7;
+ const height= i%7===0?11+Math.random()*4:5.5+Math.random()*4;
+ const bx=side*(16+Math.random()*7);
+ const wall=material(facadeColors[i%facadeColors.length],.88,.02);
+ meshBox(scene,width,height,depth,wall,bx,height/2,z);
+ // Flat roof with a raised parapet, common on local houses and shops.
+ meshBox(scene,width+.25,.28,depth+.25,roofMats[i%roofMats.length],bx,height+.12,z);
+ if(i%4===0){
+   meshBox(scene,width*.72,.18,depth*.7,material(0xc8bca8),bx,height+.31,z);
+   meshBox(scene,.18,.9,.18,material(0x9b9b8b),bx+side*width*.25,height+.72,z);
+ } else {
+   // Small rooftop water tank.
+   const tank=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.85,10),material(0x7e9da0,.45,.25));
+   tank.position.set(bx+side*width*.25,height+.68,z-depth*.18);scene.add(tank);
+ }
+ // Windows on the road-facing wall.
+ const faceX=bx-side*(width/2+.035);
+ const floors=Math.max(1,Math.floor((height-1.2)/2.25));
+ for(let floor=0;floor<floors;floor++){
+   const wy=1.35+floor*2.2;
+   for(let col=0;col<2;col++){
+     const wz=z+(col-.5)*depth*.42;
+     meshBox(scene,.07,1.05,1.15,(i+floor+col)%5===0?litWindowMat:windowMat,faceX,wy,wz);
+     meshBox(scene,.09,.07,1.27,mats.white,faceX-side*.025,wy+.54,wz);
+     meshBox(scene,.09,.07,1.27,mats.white,faceX-side*.025,wy-.54,wz);
+   }
+ }
+ // Shopfronts with colourful signs and a small canopy.
+ if(i%3===0){
+   const sign=meshBox(scene,.12,.62,Math.min(4.2,depth*.62),signMats[i%signMats.length],faceX-side*.08,height*.58,z);
+   meshBox(scene,.65,.13,Math.min(4.8,depth*.72),mats.chrome,faceX-side*.2,height*.22,z);
+   for(let k=0;k<3;k++)meshBox(scene,.08,.75,.06,mats.chrome,faceX-side*.13,height*.2,z+(k-1)*.85);
+ }
+}
+
 const truck=new THREE.Group();scene.add(truck);
 // Smooth bevelled body panels: rounded silhouettes catch highlights instead of sharp cube edges.
 function roundedPrism(w,h,d,r,mat,bevel=.055){
