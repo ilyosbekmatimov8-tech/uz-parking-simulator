@@ -25,6 +25,15 @@ function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE
 for(let i=-4;i<=4;i++){let p=i*30;box(10,.08,270,roadMat,p,.01,0);box(270,.08,10,roadMat,0,.012,p);box(.18,.03,270,lineMat,p,.07,0);box(270,.03,.18,lineMat,0,.07,p)}
 // sidewalks and 3D city blocks
 const solidBuildings=[];
+function hitsBuilding(x,z,radius=2.35){
+ for(const b of solidBuildings){
+  const px=Math.max(b.minX,Math.min(x,b.maxX));
+  const pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+  const dx=x-px,dz=z-pz;
+  if(dx*dx+dz*dz<radius*radius)return true;
+ }
+ return false;
+}
 const buildingMats=[0xb87956,0xc4ad85,0x829b91,0x8c849d,0xc6a66e,0x718d9a];
 for(let ix=-4;ix<4;ix++)for(let iz=-4;iz<4;iz++){
  const cx=ix*30+15,cz=iz*30+15;box(18,.35,18,sideMat,cx,.15,cz);
@@ -54,36 +63,38 @@ function update(dt){
  const actor=inCar?car:player;
  if(inCar){
   const oldPos=car.position.clone();
+  const oldRotation=car.rotation.y;
   const max=types[selected].max;
   if(keys.w)speed=Math.min(max,speed+dt*10);
   else if(keys.s)speed=Math.max(-7,speed-dt*14);
   else speed*=Math.pow(.985,dt*60);
   const steer=(keys.a?1:0)-(keys.d?1:0);
   const steerAngle=steer*.48;
-  const turnGrip=Math.min(1,Math.abs(speed)/3);
   car.rotation.y+=steer*dt*(.25+Math.abs(speed)*.085)*Math.sign(speed||1);
-  car.position.x-=Math.sin(car.rotation.y)*speed*dt;
-  car.position.z-=Math.cos(car.rotation.y)*speed*dt;
 
-  // World boundary collision
-  let hit=false;
-  if(car.position.x < -128 || car.position.x > 128 || car.position.z < -128 || car.position.z > 128)hit=true;
-
-  // Building collision: conservative car footprint against each building AABB
-  const radiusX=1.28,radiusZ=2.05;
-  for(const b of solidBuildings){
-   if(car.position.x+radiusX>b.minX && car.position.x-radiusX<b.maxX &&
-      car.position.z+radiusZ>b.minZ && car.position.z-radiusZ<b.maxZ){hit=true;break}
+  // Sub-step movement so fast cars cannot skip through a wall between frames.
+  const moveX=-Math.sin(car.rotation.y)*speed*dt;
+  const moveZ=-Math.cos(car.rotation.y)*speed*dt;
+  const steps=Math.max(1,Math.ceil(Math.hypot(moveX,moveZ)/.22));
+  let blocked=false;
+  for(let step=0;step<steps;step++){
+   const nx=car.position.x+moveX/steps;
+   const nz=car.position.z+moveZ/steps;
+   let hit=nx < -128 || nx > 128 || nz < -128 || nz > 128;
+   if(!hit)hit=hitsBuilding(nx,nz,2.35);
+   if(!hit){
+    for(const t of traffic){
+     const dx=nx-t.position.x,dz=nz-t.position.z;
+     if(dx*dx+dz*dz<Math.pow(2.65,2)){hit=true;break}
+    }
+   }
+   if(hit){blocked=true;break}
+   car.position.x=nx;car.position.z=nz;
   }
-
-  // Vehicle-to-vehicle collision with moving traffic
-  for(const t of traffic){
-   const dx=car.position.x-t.position.x,dz=car.position.z-t.position.z;
-   if(dx*dx+dz*dz<Math.pow(2.65,2)){hit=true;break}
-  }
-  if(hit){
-   car.position.copy(oldPos);
+  if(blocked){
    speed=0;
+   // Keep the car's previous safe position; allow steering without translating.
+   if(Math.abs(car.position.x-oldPos.x)+Math.abs(car.position.z-oldPos.z)<.001)car.rotation.y=oldRotation;
   }
 
   // Front-wheel steering and wheel rotation
@@ -100,9 +111,7 @@ function update(dt){
    player.position.x+=x/len*sp*dt;
    player.position.z+=z/len*sp*dt;
    player.rotation.y=Math.atan2(-x,-z);
-   for(const b of solidBuildings){
-    if(player.position.x+.45>b.minX&&player.position.x-.45<b.maxX&&player.position.z+.45>b.minZ&&player.position.z-.45<b.maxZ){player.position.copy(old);break}
-   }
+   if(hitsBuilding(player.position.x,player.position.z,.55))player.position.copy(old);
   }
   document.getElementById('speed').textContent='TEZLIK: 0';
  }
