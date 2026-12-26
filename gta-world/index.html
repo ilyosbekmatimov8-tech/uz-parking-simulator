@@ -12,12 +12,12 @@
 (()=>{
 const c=document.getElementById('world'),ctx=c.getContext('2d'),W=1200,H=760;
 const keys={},tile=300,road=100,world=2400;
-let player={x:450,y:450,a:0},car={x:510,y:450,a:0,v:0},inCar=false,camera={x:0,y:0},found=0,active=false,elapsed=0,traffic=[],marks=[];
+let player={x:350,y:350,a:0},car={x:410,y:350,a:0,v:0},inCar=false,camera={x:0,y:0},found=0,active=false,elapsed=0,traffic=[],marks=[];
 const colors=['#bd7852','#b6a078','#78918a','#8d829e','#c0a16b','#657f8b'];
 for(let i=0;i<22;i++)traffic.push({x:100+Math.random()*2200,y:150+Math.random()*2200,a:Math.random()<.5?0:Math.PI/2,v:1+Math.random()*1.3,col:['#e7e4dc','#d9a34c','#6ca6ad','#9e5960'][i%4]});
-for(let i=0;i<5;i++)marks.push({x:250+(i%3)*650,y:260+Math.floor(i/3)*900,got:false});
+for(let i=0;i<5;i++)marks.push({x:350+(i%3)*600,y:350+Math.floor(i/3)*900,got:false});
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function reset(){player={x:450,y:450,a:0};car={x:510,y:450,a:0,v:0};inCar=false;found=0;marks.forEach(m=>m.got=false);document.getElementById('mission').innerHTML='<strong>VAZIFA 01</strong><br>Shahardagi 5 ta oltin belgini top.';document.getElementById('count').textContent='TOPILDI: 0 / 5'}
+function reset(){player={x:350,y:350,a:0};car={x:410,y:350,a:0,v:0};inCar=false;found=0;marks.forEach(m=>m.got=false);document.getElementById('mission').innerHTML='<strong>VAZIFA 01</strong><br>Shahardagi 5 ta oltin belgini top.';document.getElementById('count').textContent='TOPILDI: 0 / 5'}
 function start(){reset();active=true;document.getElementById('intro').style.display='none'}
 document.getElementById('play').onclick=start;
 function roadAt(x,y){let lx=((x%tile)+tile)%tile,ly=((y%tile)+tile)%tile;return lx<road||ly<road}
@@ -32,7 +32,7 @@ function carDraw(o,playerCar=false){let x=o.x-camera.x,y=o.y-camera.y;ctx.save()
 function personDraw(){let x=player.x-camera.x,y=player.y-camera.y;ctx.save();ctx.translate(x,y);ctx.rotate(player.a);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,7,11,6,0,0,7);ctx.fill();ctx.fillStyle='#e8b987';ctx.beginPath();ctx.arc(0,-8,7,0,7);ctx.fill();ctx.fillStyle='#237c89';ctx.fillRect(-8,-2,16,20);ctx.fillStyle='#222';ctx.fillRect(-7,16,5,10);ctx.fillRect(2,16,5,10);ctx.restore()}
 function markerDraw(){marks.forEach(m=>{if(m.got)return;let x=m.x-camera.x,y=m.y-camera.y;ctx.save();ctx.translate(x,y);ctx.strokeStyle='#ffe078';ctx.lineWidth=5;ctx.shadowColor='#ffcf54';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(0,0,18+Math.sin(elapsed*.006)*4,0,7);ctx.stroke();ctx.fillStyle='#fff1a6';ctx.font='bold 18px Arial';ctx.textAlign='center';ctx.fillText('★',0,6);ctx.restore()})}
 function minimap(){let x=W-160,y=H-150;ctx.fillStyle='#08141ddd';ctx.fillRect(x,y,145,135);ctx.strokeStyle='#b9d6c6';ctx.strokeRect(x,y,145,135);ctx.fillStyle='#77837b';for(let i=0;i<4;i++){ctx.fillRect(x+i*42,y,12,135);ctx.fillRect(x,y+i*38,145,10)}ctx.fillStyle='#ffce70';marks.forEach(m=>{if(!m.got)ctx.fillRect(x+m.x/world*140,y+m.y/world*130,4,4)});ctx.fillStyle='#55e5ff';let o=inCar?car:player;ctx.fillRect(x+o.x/world*140-2,y+o.y/world*130-2,6,6)}
-function update(dt){let o=inCar?car:player;if(inCar){if(keys.w)o.v=clamp(o.v+.13*dt,-3.2,6);if(keys.s)o.v=clamp(o.v-.17*dt,-3.2,6);if(!keys.w&&!keys.s)o.v*=Math.pow(.985,dt);if(keys.a)o.a-=.045*dt*(o.v>=0?1:-1);if(keys.d)o.a+=.045*dt*(o.v>=0?1:-1);let nx=o.x+Math.cos(o.a)*o.v*dt,ny=o.y+Math.sin(o.a)*o.v*dt;if(!roadAt(nx,ny)){o.x=nx;o.y=ny}else{o.v*=.75}document.getElementById('speed').textContent='TEZLIK: '+Math.round(Math.abs(o.v)*18)}else{let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),sp=keys.shift?3.3:2.1;if(dx||dy){let l=Math.hypot(dx,dy);o.x+=dx/l*sp*dt;o.y+=dy/l*sp*dt;o.a=Math.atan2(dy,dx)}document.getElementById('speed').textContent='TEZLIK: 0'}
+function update(dt){let o=inCar?car:player;if(inCar){if(keys.w)o.v=clamp(o.v+.13*dt,-3.2,6);if(keys.s)o.v=clamp(o.v-.17*dt,-3.2,6);if(!keys.w&&!keys.s)o.v*=Math.pow(.985,dt);if(keys.a)o.a-=.045*dt*(o.v>=0?1:-1);if(keys.d)o.a+=.045*dt*(o.v>=0?1:-1);let nx=o.x+Math.cos(o.a)*o.v*dt,ny=o.y+Math.sin(o.a)*o.v*dt;if(roadAt(nx,ny)){o.x=nx;o.y=ny}else{o.v*=.75}document.getElementById('speed').textContent='TEZLIK: '+Math.round(Math.abs(o.v)*18)}else{let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),sp=keys.shift?3.3:2.1;if(dx||dy){let l=Math.hypot(dx,dy);o.x+=dx/l*sp*dt;o.y+=dy/l*sp*dt;o.a=Math.atan2(dy,dx)}document.getElementById('speed').textContent='TEZLIK: 0'}
 if(keys.e){keys.e=false;if(inCar){inCar=false;player.x=car.x+38;player.y=car.y+10}else if(Math.hypot(player.x-car.x,player.y-car.y)<75){inCar=true;car.v=0}}
 o.x=clamp(o.x,30,world-30);o.y=clamp(o.y,30,world-30);
 traffic.forEach(t=>{t.x+=Math.cos(t.a)*t.v*dt;t.y+=Math.sin(t.a)*t.v*dt;if(t.x>world)t.x=0;if(t.y>world)t.y=0});
