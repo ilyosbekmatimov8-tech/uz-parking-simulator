@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="start"><div class="card"><h1>EURO TRUCK <span>UZBEKISTAN</span></h1><p>Ochiq yo‘llarda yuk mashinasini boshqaring. Birinchi topshiriq: yukni manzilga xavfsiz yetkazish.</p><p>WASD / strelkalar — boshqaruv · C — kamera · Space — tormoz</p><button id="play">HAYDASHNI BOSHLASH</button></div></div>
-<div id="hud"><div id="brand" class="panel">EURO TRUCK <small>UZBEKISTAN • SIMULATOR</small></div><div id="stats"><div class="panel"><b id="money">$2,450</b><span>BALANS</span></div><div class="panel"><b id="damage">0%</b><span>SHIKAST</span></div></div><div id="mission" class="panel"><strong>YUK TOPSHIRIG‘I</strong><br>📦 Toshkent → Samarqand<br>Masofa: <b id="distance">320 km</b><br>Yuk: Paxta mahsulotlari</div><div id="help">W / ↑ gaz · S / ↓ tormoz · A D / ← → burilish · C kamera</div><div id="bottom"><div class="panel" id="speed"><strong id="speednum">0</strong><small>KM / SOAT</small></div><div class="panel" id="gear">D</div></div><div id="controls"><button id="left">◀</button><button id="brake">Ⅱ</button><button id="right">▶</button></div><div id="actions"><button id="camera">KAMERA C</button><button id="lights">FARALAR</button><button id="horn">SIGNAL</button></div><div id="toast">YAXSHI YO‘L!</div></div>
+<div id="hud"><div id="brand" class="panel">EURO TRUCK <small>UZBEKISTAN • SIMULATOR</small></div><div id="stats"><div class="panel"><b id="money">$2,450</b><span>BALANS</span></div><div class="panel"><b id="damage">0%</b><span>SHIKAST</span></div><div class="panel"><b id="fuel">100%</b><span>YOQILG‘I</span></div></div><div id="mission" class="panel"><strong>YUK TOPSHIRIG‘I</strong><br>📦 Toshkent → Samarqand<br>Masofa: <b id="distance">320 km</b><br>Yuk: Paxta mahsulotlari</div><div id="help">W / ↑ gaz · S / ↓ tormoz · A D / ← → burilish · C kamera · F yoqilg‘i</div><div id="bottom"><div class="panel" id="speed"><strong id="speednum">0</strong><small>KM / SOAT</small></div><div class="panel" id="gear">D</div></div><div id="controls"><button id="left">◀</button><button id="brake">Ⅱ</button><button id="right">▶</button></div><div id="actions"><button id="camera">KAMERA C</button><button id="lights">FARALAR</button><button id="horn">SIGNAL</button></div><div id="toast">YAXSHI YO‘L!</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8e8);scene.fog=new THREE.Fog(0x9bc8e8,100,650);
@@ -59,12 +59,65 @@ truck.position.set(0,0,8);
 const traffic=[];for(let i=0;i<8;i++){let g=new THREE.Group();let color=[0xeeeeee,0x2e6d9d,0xc5a33c,0x8b2929][i%4];box(g,1.8,.8,3.5,mat(color),0,1,0);box(g,1.6,.65,1.4,glass,0,1.65,-.2);for(let z of [-1.1,1.1])for(let x of [-.95,.95]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,12),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}g.position.set((i%2?1:-1)*(4+Math.random()*1.5),0,-65-i*105);scene.add(g);traffic.push(g)}
 // roadside lamps
 for(let z=20;z>-1000;z-=65)for(let s of [-1,1]){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,7,7),chrome);pole.position.set(s*11,3.5,z);scene.add(pole);let arm=box(scene,.1,.1,2,chrome,s*10,6.8,z);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.6,.18,.5),mat(0xffe6a6));lamp.position.set(s*9.2,6.7,z);scene.add(lamp)}
-let speed=0,steer=0,heading=0,dist=0,damage=0,camMode=0,lightsOn=false,started=false;const keys={};let touchL=false,touchR=false,touchB=false;
-addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyC')changeCam();if(e.code==='KeyL')toggleLights()});addEventListener('keyup',e=>keys[e.code]=false);
+let speed=0,steer=0,heading=0,dist=0,damage=0,fuel=100,money=2450,camMode=0,lightsOn=false,started=false;const keys={};let touchL=false,touchR=false,touchB=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyC')changeCam();if(e.code==='KeyL')toggleLights();if(e.code==='KeyF')refuel()});addEventListener('keyup',e=>keys[e.code]=false);
 function hold(id,fn){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>fn(false)))}
 hold('left',v=>touchL=v);hold('right',v=>touchR=v);hold('brake',v=>touchB=v);
 function changeCam(){camMode=(camMode+1)%3;toast(['TASHQI KAMERA','KABINA KAMERASI','OLD KAMERA'][camMode])}
-function toggleLights(){lightsOn=!lightsOn;document.getElementById('lights').classList.toggle('active',lightsOn);toast(lightsOn?'FARALAR YOQILDI':'FARALAR O‘CHDI')}
+function toggleLights(){lightsOn=!lightsOn;document.getElementById('lights').classList.toggle('active',lightsOn);toast(lightsOn?'FARALAR YOQILDI':'FARALAR O‘CHDI')}\nfunction refuel(){if(speed>1){toast('YOQILG‘I QUYISH UCHUN TO‘XTANG');return}if(fuel>=99){toast('BAK TO‘LA');return}if(money<250){toast('MABLAG‘ YETARLI EMAS');return}money-=250;fuel=100;document.getElementById('money').textContent='
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.opacity=0,1300)}
+document.getElementById('camera').onclick=changeCam;document.getElementById('lights').onclick=toggleLights;document.getElementById('horn').onclick=()=>toast('📢 MEEP MEEP!');document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('YAXSHI YO‘L!')};
+function updateCamera(dt){let target=new THREE.Vector3();let pos=new THREE.Vector3();if(camMode===0){target.set(truck.position.x,2.1,truck.position.z-3);pos.set(truck.position.x+Math.sin(heading)*9,6.5,truck.position.z+Math.cos(heading)*14)}else if(camMode===1){target.set(truck.position.x,3,truck.position.z-12);pos.set(truck.position.x,3.35,truck.position.z+1.5)}else{target.set(truck.position.x,2,truck.position.z+10);pos.set(truck.position.x,4,truck.position.z+19)}camera.position.lerp(pos,.09);camera.lookAt(target)}
+let prev=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.04);prev=now;if(started){let gas=keys.KeyW||keys.ArrowUp,br=keys.KeyS||keys.ArrowDown||keys.Space||touchB,left=keys.KeyA||keys.ArrowLeft||touchL,right=keys.KeyD||keys.ArrowRight||touchR;
+if(gas&&fuel>0)speed=Math.min(34,speed+9*dt);else speed=Math.max(0,speed-2.2*dt);if(br)speed=Math.max(0,speed-22*dt);if(fuel<=0){speed=Math.max(0,speed-8*dt)}
+let turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.lerp(steer,turn,.09);heading+=steer*speed*.0035*dt;truck.rotation.y=heading;
+truck.position.x+=Math.sin(heading)*speed*dt*.48;truck.position.z-=Math.cos(heading)*speed*dt*.48;
+if(truck.position.x < -7.05 || truck.position.x > 7.05){truck.position.x=THREE.MathUtils.clamp(truck.position.x,-7.05,7.05);if(speed>3){damage=Math.min(100,damage+dt*7);speed=Math.max(0,speed-12*dt);document.getElementById('damage').textContent=Math.floor(damage)+'%'}}
+wheels.forEach(o=>{o.pivot.rotation.y=o.x<0?steer*.42:steer*.42});
+fuel=Math.max(0,fuel-speed*dt*.006);document.getElementById('fuel').textContent=Math.ceil(fuel)+'%';if(fuel<15&&Math.floor(now/5000)!==Math.floor((now-dt*1000)/5000))toast('YOQILG‘I KAM! F BOSIB BAKNI TO‘LDIRING');dist+=speed*dt*.02;document.getElementById('speednum').textContent=Math.round(speed*3.6);document.getElementById('distance').textContent=Math.max(0,320-Math.floor(dist))+' km';if(dist>=320){dist=0;money+=1500;document.getElementById('money').textContent='
+traffic.forEach((g,i)=>{g.position.z+= (speed*.48-3.2)*dt;if(g.position.z>truck.position.z+35){g.position.z=truck.position.z-550-Math.random()*200;g.position.x=(Math.random()<.5?-1:1)*(3.3+Math.random()*1.8)}
+// Real collision detection between the truck cab and traffic vehicles
+const dx=Math.abs(g.position.x-truck.position.x), dz=Math.abs(g.position.z-truck.position.z);
+if(dx<2.25 && dz<4.1 && !g.userData.hitCooldown){g.userData.hitCooldown=true;damage=Math.min(100,damage+12);speed=Math.max(0,speed*.28);document.getElementById('damage').textContent=Math.floor(damage)+'%';toast('TO‘QNASHUV! TEZLIK PASAYDI');setTimeout(()=>{g.userData.hitCooldown=false;g.position.z=truck.position.z-100-Math.random()*180;g.position.x=(Math.random()<.5?-1:1)*(3.4+Math.random()*1.5)},1100)}
+});
+if(Math.abs(truck.position.x)>6.2&&speed>5){damage=Math.min(100,damage+dt*1.2);document.getElementById('damage').textContent=Math.floor(damage)+'%'}
+}updateCamera(dt);renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>+money.toLocaleString('en-US');document.getElementById('fuel').textContent='100%';toast('BAK TO‘LDI · -$250')}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.opacity=0,1300)}
+document.getElementById('camera').onclick=changeCam;document.getElementById('lights').onclick=toggleLights;document.getElementById('horn').onclick=()=>toast('📢 MEEP MEEP!');document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('YAXSHI YO‘L!')};
+function updateCamera(dt){let target=new THREE.Vector3();let pos=new THREE.Vector3();if(camMode===0){target.set(truck.position.x,2.1,truck.position.z-3);pos.set(truck.position.x+Math.sin(heading)*9,6.5,truck.position.z+Math.cos(heading)*14)}else if(camMode===1){target.set(truck.position.x,3,truck.position.z-12);pos.set(truck.position.x,3.35,truck.position.z+1.5)}else{target.set(truck.position.x,2,truck.position.z+10);pos.set(truck.position.x,4,truck.position.z+19)}camera.position.lerp(pos,.09);camera.lookAt(target)}
+let prev=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.04);prev=now;if(started){let gas=keys.KeyW||keys.ArrowUp,br=keys.KeyS||keys.ArrowDown||keys.Space||touchB,left=keys.KeyA||keys.ArrowLeft||touchL,right=keys.KeyD||keys.ArrowRight||touchR;
+if(gas)speed=Math.min(34,speed+9*dt);else speed=Math.max(0,speed-2.2*dt);if(br)speed=Math.max(0,speed-22*dt);
+let turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.lerp(steer,turn,.09);heading+=steer*speed*.0035*dt;truck.rotation.y=heading;
+truck.position.x+=Math.sin(heading)*speed*dt*.48;truck.position.z-=Math.cos(heading)*speed*dt*.48;
+if(truck.position.x < -7.05 || truck.position.x > 7.05){truck.position.x=THREE.MathUtils.clamp(truck.position.x,-7.05,7.05);if(speed>3){damage=Math.min(100,damage+dt*7);speed=Math.max(0,speed-12*dt);document.getElementById('damage').textContent=Math.floor(damage)+'%'}}
+wheels.forEach(o=>{o.pivot.rotation.y=o.x<0?steer*.42:steer*.42});
+dist+=speed*dt*.00011;document.getElementById('speednum').textContent=Math.round(speed*3.6);document.getElementById('distance').textContent=Math.max(0,320-Math.floor(dist))+' km';
+traffic.forEach((g,i)=>{g.position.z+= (speed*.48-3.2)*dt;if(g.position.z>truck.position.z+35){g.position.z=truck.position.z-550-Math.random()*200;g.position.x=(Math.random()<.5?-1:1)*(3.3+Math.random()*1.8)}
+// Real collision detection between the truck cab and traffic vehicles
+const dx=Math.abs(g.position.x-truck.position.x), dz=Math.abs(g.position.z-truck.position.z);
+if(dx<2.25 && dz<4.1 && !g.userData.hitCooldown){g.userData.hitCooldown=true;damage=Math.min(100,damage+12);speed=Math.max(0,speed*.28);document.getElementById('damage').textContent=Math.floor(damage)+'%';toast('TO‘QNASHUV! TEZLIK PASAYDI');setTimeout(()=>{g.userData.hitCooldown=false;g.position.z=truck.position.z-100-Math.random()*180;g.position.x=(Math.random()<.5?-1:1)*(3.4+Math.random()*1.5)},1100)}
+});
+if(Math.abs(truck.position.x)>6.2&&speed>5){damage=Math.min(100,damage+dt*1.2);document.getElementById('damage').textContent=Math.floor(damage)+'%'}
+}updateCamera(dt);renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>+money.toLocaleString('en-US');toast('YUK YETKAZILDI! +$1,500 · YANGI REYS');}
+traffic.forEach((g,i)=>{g.position.z+= (speed*.48-3.2)*dt;if(g.position.z>truck.position.z+35){g.position.z=truck.position.z-550-Math.random()*200;g.position.x=(Math.random()<.5?-1:1)*(3.3+Math.random()*1.8)}
+// Real collision detection between the truck cab and traffic vehicles
+const dx=Math.abs(g.position.x-truck.position.x), dz=Math.abs(g.position.z-truck.position.z);
+if(dx<2.25 && dz<4.1 && !g.userData.hitCooldown){g.userData.hitCooldown=true;damage=Math.min(100,damage+12);speed=Math.max(0,speed*.28);document.getElementById('damage').textContent=Math.floor(damage)+'%';toast('TO‘QNASHUV! TEZLIK PASAYDI');setTimeout(()=>{g.userData.hitCooldown=false;g.position.z=truck.position.z-100-Math.random()*180;g.position.x=(Math.random()<.5?-1:1)*(3.4+Math.random()*1.5)},1100)}
+});
+if(Math.abs(truck.position.x)>6.2&&speed>5){damage=Math.min(100,damage+dt*1.2);document.getElementById('damage').textContent=Math.floor(damage)+'%'}
+}updateCamera(dt);renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>+money.toLocaleString('en-US');document.getElementById('fuel').textContent='100%';toast('BAK TO‘LDI · -$250')}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.opacity=0,1300)}
 document.getElementById('camera').onclick=changeCam;document.getElementById('lights').onclick=toggleLights;document.getElementById('horn').onclick=()=>toast('📢 MEEP MEEP!');document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('YAXSHI YO‘L!')};
 function updateCamera(dt){let target=new THREE.Vector3();let pos=new THREE.Vector3();if(camMode===0){target.set(truck.position.x,2.1,truck.position.z-3);pos.set(truck.position.x+Math.sin(heading)*9,6.5,truck.position.z+Math.cos(heading)*14)}else if(camMode===1){target.set(truck.position.x,3,truck.position.z-12);pos.set(truck.position.x,3.35,truck.position.z+1.5)}else{target.set(truck.position.x,2,truck.position.z+10);pos.set(truck.position.x,4,truck.position.z+19)}camera.position.lerp(pos,.09);camera.lookAt(target)}
