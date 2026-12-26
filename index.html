@@ -10,9 +10,8 @@
 <div id="speedbox"><div id="speed">0</div><small>KM/H · <span id="gear">N</span></small><div class="bar"><i id="nitrobar"></i></div><small>NITRO</small></div>
 <div id="toast"></div><div class="hint">WASD / ← → ↑ ↓ • SHIFT — NITRO • C — CAMERA • SPACE — BRAKE</div><div id="mini">📍 TOSHKENT, O‘ZBEKISTON</div>
 <div class="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div><div class="pad"><button class="ctrl pedal brake" data-key="brake">BRAKE</button><button class="ctrl pedal gas" data-key="gas">GAZ ▲</button><button class="ctrl pedal" data-key="nitro">⚡</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
 <script>
-(()=>{const host=document.getElementById('game');if(!window.THREE){document.getElementById('mission').textContent='3D modul yuklanmadi. Internetni tekshiring.';return}
+(()=>{const boot=()=>{const host=document.getElementById('game');if(!window.THREE){document.getElementById('mission').textContent='3D dvigatel yuklanmadi. CDN manbalarini tekshiring.';return}
 const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x91c8e9);scene.fog=new T.Fog(0x91c8e9,115,390);
 const camera=new T.PerspectiveCamera(66,innerWidth/innerHeight,.1,800);
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;host.appendChild(renderer.domElement);
@@ -103,5 +102,13 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const 
 document.getElementById('camera').onclick=()=>camMode=(camMode+1)%4;document.getElementById('lights').onclick=()=>nightMode(!night);document.getElementById('reset').onclick=reset;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 toast('TOSHKENT DRIVE','Yangi 3D haydash tajribasi');
+};
+if(window.THREE){boot()}else{
+ const sources=['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'];
+ let index=0;
+ const loadNext=()=>{if(index>=sources.length){document.getElementById('mission').textContent='3D kutubxona yuklanmadi. Internet yoki CDN bloklangan.';return}
+ const script=document.createElement('script');script.src=sources[index++];script.onload=()=>boot();script.onerror=()=>loadNext();document.head.appendChild(script)};
+ loadNext();
+}
 })();
 </script></body></html>
