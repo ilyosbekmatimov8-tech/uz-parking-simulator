@@ -108,19 +108,16 @@ function update(dt){
  }
 
  // Move traffic and keep it inside the city bounds
+ const carPosBeforeTraffic=inCar?car.position.clone():null;
  traffic.forEach((t,i)=>{
   const oldX=t.position.x;
   t.position.x+=dt*(i%2?5:-4);
   if(t.position.x>130)t.position.x=-130;
   if(t.position.x< -130)t.position.x=130;
-  if(inCar){
-   const dx=car.position.x-t.position.x,dz=car.position.z-t.position.z;
-   if(dx*dx+dz*dz<Math.pow(2.65,2)){
-    car.position.x=oldX;
-    speed=0;
-   }
-  }
  });
+ if(inCar&&carPosBeforeTraffic&&traffic.some(t=>{const dx=car.position.x-t.position.x,dz=car.position.z-t.position.z;return dx*dx+dz*dz<Math.pow(2.65,2)})){
+  car.position.copy(carPosBeforeTraffic);speed=0;
+ }
 
  const target=inCar?car:player;
  marks.forEach(m=>{
