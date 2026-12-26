@@ -5,7 +5,7 @@
 .panel{background:linear-gradient(145deg,#101f31eF,#142d42df);border:1px solid #d5b77966;border-radius:15px;padding:12px 15px;box-shadow:0 12px 34px #0007;backdrop-filter:blur(13px)}#top{position:fixed;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}#brand{font-weight:1000;letter-spacing:2px;font-size:16px;color:#f2d59a}#brand small{display:block;font-size:9px;letter-spacing:2.4px;color:#c4d2df;margin-top:4px}#floorInfo{font-size:12px;font-weight:800;text-align:right;color:#f6e6c4}#help{position:fixed;left:14px;bottom:14px;max-width:330px;font-size:11px;line-height:1.6;color:#dbe6ee}#prompt{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:none;background:#102338ed;border:1px solid #e8c987;border-radius:30px;padding:11px 18px;font-size:12px;font-weight:800;white-space:nowrap}#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff9;transform:translate(-50%,-50%);pointer-events:none}#toast{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);display:none;text-align:center;background:#102338ed;border:1px solid #e8c987;border-radius:16px;padding:17px 24px;font-weight:900;font-size:20px;box-shadow:0 12px 40px #0008}#toast small{display:block;font-size:11px;color:#c9d7e3;margin-top:6px;font-weight:500}#elevator{position:fixed;right:14px;top:90px;width:180px;display:none}#elevator b{display:block;color:#f2d59a;font-size:12px;margin-bottom:9px}#floors{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}button{background:#203a50;color:white;border:1px solid #ffffff38;border-radius:9px;padding:10px;font-weight:800;cursor:pointer}button:hover{background:#9c7840}#exit{display:block;width:100%;margin-top:8px;background:#73542d}#roomCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(340px,90vw);text-align:center}#roomCard h2{color:#f2d59a;margin:2px 0 8px}#roomCard p{font-size:12px;line-height:1.6;color:#d8e4ed}#roomCard button{margin:4px}#mobile{position:fixed;bottom:16px;right:14px;display:none;gap:6px}#mobile button{width:48px;height:48px;font-size:18px;touch-action:none}@media(max-width:700px){#help{font-size:9px;max-width:210px}#elevator{top:82px;width:125px}#floors{grid-template-columns:repeat(2,1fr)}#floors button{padding:8px;font-size:10px}#mobile{display:flex;flex-wrap:wrap;width:160px;justify-content:flex-end}#mobile button{width:42px;height:42px}}
 </style></head><body><div id="game"></div>
 <div id="top"><div class="panel"><div id="brand">HILTON HOTEL <small>3D GRAND HOTEL EXPERIENCE</small></div></div><div class="panel" id="floorInfo">1-QAVAT · LOBBY</div></div>
-<div id="help" class="panel">WASD — yurish · Sichqoncha — qarash · E — eshikni ochish / lift<br>Lift yonida E bosing va qavatni tanlang. Xonaga kirish uchun eshikka yaqinlashing.</div><div id="cross"></div><div id="prompt">E — OCHISH</div><div id="toast"></div>
+<div id="help" class="panel">WASD — yurish · Sichqoncha — qarash · E — eshik / lift<br>1-qavatdagi asosiy kirish eshigidan tashqariga chiqing. Xonaga kirish uchun eshikdan o‘ting.</div><div id="cross"></div><div id="prompt">E — OCHISH</div><div id="toast"></div>
 <div id="elevator" class="panel"><b>QAVATNI TANLANG</b><div id="floors"></div><button id="exit">LIFTNI YOPISH</button></div>
 <div id="roomCard" class="panel"><h2 id="roomTitle">DELUXE ROOM</h2><p id="roomDesc">Mehmonxona xonasi</p><button id="leaveRoom">YO‘LAKKA QAYTISH</button></div>
 <div id="mobile"><button data-m="forward">▲</button><button data-m="left">◀</button><button data-m="back">▼</button><button data-m="right">▶</button></div>
@@ -36,16 +36,16 @@ box(g,0,1.55,side===0?2.6:-2.6,4.5,3.1,5.0,wall);
 box(g,0,.06,side===0?2.6:-2.6,4.5,.12,5.0,carpet);
 box(g,0,3.12,side===0?2.6:-2.6,4.5,.16,cream);
 const d=new T.Group();d.position.set(-1.55,0,frontZ);g.add(d);const panel=box(d,.48,1.2,0,.96,2.4,.14,doorMat);box(d,.48,1.2,side===0?.1:-.1,.08,2.45,.09,doorTrim);const knob=cylinder(d,.82,1.18,.12,.07,.07,.09,gold);knob.rotation.z=Math.PI/2;doors.push({group:d,angle:0,open:false,room:f+'-'+side+'-'+index,hinge:side===0?1:-1,base:d.rotation.y,roomGroup:g,frontZ,x:x-1.55,worldZ:z+frontZ,y,side,index});
-const roomCenterZ=side===0?4.7:-4.7;const insideZ=side===0?7.1:-7.1;
-box(g,0,.22,insideZ,4.5,.22,5.0,wood);
+const roomCenterZ=side===0?2.55:-2.55;const insideZ=side===0?2.35:-2.35;
+box(g,0,.12,roomCenterZ,4.5,.22,7.2,wood);\n// Fully furnished, bright guest room with side walls, panoramic window and warm lighting.\nbox(g,-2.18,1.65,roomCenterZ,.14,3.1,7.2,wall);box(g,2.18,1.65,roomCenterZ,.14,3.1,7.2,wall);\nbox(g,0,1.65,side===0?5.9:-5.9,4.35,3.1,.14,wall);\nbox(g,0,1.95,side===0?5.82:-5.82,3.65,1.9,.08,glass);\nbox(g,0,.35,roomCenterZ,4.3,.12,7.0,carpet);
  // King bed with layered duvet, pillows and headboard.
-box(g,0,.85,insideZ+(side===0?1.0:-1.0),2.45,.55,3.05,cream);box(g,0,1.18,insideZ+(side===0?1.0:-1.0),2.38,.18,2.85,mat(0xf2eee5));box(g,0,1.34,insideZ+(side===0?-.15:.15),2.3,.18,.65,mat(0x9cabb0));
+box(g,0,.85,insideZ+(side===0?-.35:.35),2.45,.55,3.05,cream);box(g,0,1.18,insideZ+(side===0?1.0:-1.0),2.38,.18,2.85,mat(0xf2eee5));box(g,0,1.34,insideZ+(side===0?-.95:.95),2.3,.18,.65,mat(0x9cabb0));
 for(let px of [-.72,.72])box(g,px,1.48,insideZ+(side===0?-.15:.15),.85,.2,.52,mat(0xfaf7ef));
-box(g,0,1.4,insideZ+(side===0?2.52:-2.52),2.65,1.45,.16,darkWood);
+box(g,0,1.4,insideZ+(side===0?-2.1:2.1),2.65,1.45,.16,darkWood);
 box(g,1.48,.55,insideZ, .62,1.05,.62,wood);box(g,1.48,1.12,insideZ,.7,.08,.7,gold);
-box(g,-1.45,.9,insideZ+(side===0?-1.8:1.8),.9,1.7,.1,black);
+box(g,-1.45,.9,insideZ+(side===0?1.9:-1.9),.9,1.7,.1,black);
 const lamp=cylinder(g,-1.45,1.85,insideZ+(side===0?-1.8:1.8),.32,.12,.48,gold);const shade=new T.Mesh(new T.ConeGeometry(.36,.45,16),cream);shade.position.set(-1.45,2.27,insideZ+(side===0?-1.8:1.8));g.add(shade);
-box(g,0,1.3,side===0?9.2:-9.2,1.2,.85,.12,black);
+box(g,0,1.05,side===0?5.65:-5.65,1.25,.12,.12,black);\nbox(g,-1.45,.45,insideZ+(side===0?-.2:.2),.75,.8,.75,wood);box(g,-1.45,.88,insideZ+(side===0?-.2:.2),.82,.08,.82,gold);\nconst roomLight=new T.PointLight(0xffd9a0,8,9);roomLight.position.set(0,2.8,roomCenterZ);g.add(roomLight);
 textSign(g,'ROOM '+(f*10+index+1),0,2.7,side===0?-.15:.15,.42);
 roomMeshes.push({f,side,index,g,door:doors[doors.length-1]});return g}
 for(let f=0;f<8;f++){const y=floorY(f),fg=new T.Group();fg.position.y=y;hotel.add(fg);floors.push(fg);
@@ -73,27 +73,35 @@ const sky=new T.Mesh(new T.PlaneGeometry(250,250),mat(0x7894a4,1));sky.rotation.
 box(scene,0,-.48,18,80,.3,70,mat(0x64765b));box(scene,0,-.25,17,28,.12,17,mat(0x4b4d4d));
 const fountain=cylinder(scene,0,.12,24,3.3,3.3,.24,marble);cylinder(scene,0,.55,24,1.15,1.15,.7,gold);cylinder(scene,0,.95,24,.4,.4,.2,marble);
 for(let x of [-18,-14,14,18])for(let z of [13,22]){cylinder(scene,x,1.0,z,.2,.25,2,wood);const crown=new T.Mesh(new T.SphereGeometry(1.5,12,10),mat(0x39734b));crown.position.set(x,2.7,z);scene.add(crown)}
-// Player starts at the grand lobby entrance.
+
+// Expanded hotel grounds and a clear pedestrian exit route from the lobby.
+const lawn=mat(0x527b4d,1),paving=mat(0xaaa99e,.9),road=mat(0x343a40,.95),water=new T.MeshPhysicalMaterial({color:0x4ca8bd,roughness:.12,metalness:.15,transparent:true,opacity:.8});
+box(scene,0,-.34,29,100,.25,90,lawn);box(scene,0,-.17,18,9,.12,22,paving);box(scene,0,-.12,42,15,.16,35,road);
+for(let side of [-1,1]){box(scene,side*7,-.05,27,3,.12,38,paving);for(let z=18;z<57;z+=8){cylinder(scene,side*13,1.1,z,.22,.28,2.2,wood);const crown=new T.Mesh(new T.SphereGeometry(1.65,14,12),mat(0x34764a));crown.position.set(side*13,2.8,z);crown.castShadow=true;scene.add(crown)}}
+for(let x=-5;x<=5;x+=2.5){const bollard=cylinder(scene,x,.55,13,.09,.12,1.1,gold)}
+box(scene,0,-.03,54,100,.2,8,road);for(let x=-45;x<45;x+=8)box(scene,x,.09,54,4,.025,.18,cream);
+const pool=cylinder(scene,0,.04,24,4.2,4.2,.16,marble);const poolWater=new T.Mesh(new T.CircleGeometry(3.85,40),water);poolWater.rotation.x=-Math.PI/2;poolWater.position.set(0,.16,24);scene.add(poolWater);
+\n// Player starts at the grand lobby entrance.
 let pos=new T.Vector3(0,1.7,7.7),yaw=0,pitch=0,currentFloor=0,activeRoom=null,inRoom=false,liftOpen=false,transition=null;const keys={};let pointer=false;
 function showToast(a,b=''){const el=document.getElementById('toast');el.innerHTML=a+(b?'<small>'+b+'</small>':'');el.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.style.display='none',1900)}
 function setFloor(f){if(f<0||f>7)return;liftOpen=false;document.getElementById('elevator').style.display='none';const old=pos.clone(),dest=new T.Vector3(0,floorY(f)+1.65,-5.7);transition={start:performance.now(),from:old,to:dest,duration:1250};currentFloor=f;inRoom=false;activeRoom=null;document.getElementById('roomCard').style.display='none';document.getElementById('floorInfo').textContent=(f+1)+'-QAVAT · '+(f===0?'LOBBY':'GUEST FLOOR');showToast((f+1)+'-QAVAT','Lift harakatlanmoqda...')}
 for(let f=0;f<8;f++){const b=document.createElement('button');b.textContent=(f+1)+'-QAVAT';b.onclick=()=>setFloor(f);document.getElementById('floors').appendChild(b)}
 document.getElementById('exit').onclick=()=>{liftOpen=false;document.getElementById('elevator').style.display='none'};
-function nearestDoor(){let best=null,dist=2.8;for(const d of doors){if(Math.floor(d.y/4.25)!==currentFloor)continue;const world=new T.Vector3(d.x,d.y,d.worldZ);const q=world.distanceTo(pos);if(q<dist){dist=q;best=d}}return best}
-function nearestLift(){const z=currentFloor===0?-5.7:-8.55;return Math.hypot(pos.x-1.65,pos.z-z)<2.6}
+function nearestDoor(){let best=null,dist=2.8;for(const d of doors){if(Math.round((d.y-1)/4.25)!==currentFloor)continue;const world=new T.Vector3(d.x,d.y,d.worldZ);const q=world.distanceTo(pos);if(q<dist){dist=q;best=d}}return best}
+function nearestLift(){const z=-8.55+floorY(currentFloor);return Math.hypot(pos.x-1.65,pos.z-z)<2.6}
 function toggleDoor(d){d.open=!d.open;showToast(d.open?'ESHIK OCHILDI':'ESHIK YOPILDI','Xonaga kirish uchun oldinga yuring')}
-function enterRoom(d){activeRoom=d;inRoom=true;document.getElementById('roomTitle').textContent='DELUXE ROOM · '+(d.room.split('-')[0]*10+d.index+1);document.getElementById('roomDesc').textContent='Qavat '+(currentFloor+1)+' · King size bed · Premium interior · Shahar manzarasi';document.getElementById('roomCard').style.display='block';showToast('XONAGA XUSH KELIBSIZ','Interyerni tomosha qiling')}
-document.getElementById('leaveRoom').onclick=()=>{document.getElementById('roomCard').style.display='none';inRoom=false;activeRoom=null;pos.z=currentFloor===0?7.5:floorY(currentFloor)+7.5};
+function enterRoom(d){activeRoom=d;inRoom=false;document.getElementById('roomTitle').textContent='DELUXE ROOM · '+(currentFloor*10+d.index+1);document.getElementById('roomDesc').textContent='Qavat '+(currentFloor+1)+' · King size bed · Premium interior · Panoramali deraza';document.getElementById('roomCard').style.display='block';setTimeout(()=>document.getElementById('roomCard').style.display='none',2200);showToast('XONAGA XUSH KELIBSIZ','Endi xonaning ichida erkin yura olasiz')}
+document.getElementById('leaveRoom').onclick=()=>{document.getElementById('roomCard').style.display='none';inRoom=false;activeRoom=null};
 function interact(){if(liftOpen)return;if(nearestLift()){liftOpen=true;document.getElementById('elevator').style.display='block';showToast('LIFT','Kerakli qavatni tanlang');return}const d=nearestDoor();if(d){if(!d.open)toggleDoor(d);else enterRoom(d);return}showToast('YAQINROQ KELING','Lift yoki xona eshigiga yaqinlashing')}
-function collision(p){if(Math.abs(p.x)>10.2||p.z>9.2||p.z< -9.2)return true;return false}
+function collision(p){if(currentFloor===0){if(p.z>9.2&&p.z<48&&Math.abs(p.x)>3.4)return true;return Math.abs(p.x)>42||p.z>62||p.z< -10}return Math.abs(p.x)>10.2||p.z>11.5||p.z< -11.5}
 function animate(now){const dt=Math.min((now-(animate.last||now))/1000,.035);animate.last=now;
 if(transition){const t=Math.min(1,(now-transition.start)/transition.duration),e=t*t*(3-2*t);pos.lerpVectors(transition.from,transition.to,e);if(t>=1){transition=null;showToast((currentFloor+1)+'-QAVATGA XUSH KELIBSIZ')}}
-if(!transition&&!liftOpen&&!inRoom){const fwd=(keys.w||keys.arrowup||keys.forward?1:0)-(keys.s||keys.arrowdown||keys.back?1:0),side=(keys.d||keys.right?1:0)-(keys.a||keys.left?1:0);const dir=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=dir.multiplyScalar(fwd*dt*4.3).add(right.multiplyScalar(side*dt*3.6));const next=pos.clone().add(move);if(!collision(next))pos.copy(next)}
+if(!transition&&!liftOpen){const fwd=(keys.w||keys.arrowup||keys.forward?1:0)-(keys.s||keys.arrowdown||keys.back?1:0),side=(keys.d||keys.right?1:0)-(keys.a||keys.left?1:0);const dir=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=dir.multiplyScalar(fwd*dt*4.3).add(right.multiplyScalar(side*dt*3.6));const next=pos.clone().add(move);if(!collision(next))pos.copy(next)}
 for(const d of doors){const target=d.open?d.hinge*Math.PI*.48:0;d.group.rotation.y+=(target-d.group.rotation.y)*(1-Math.exp(-dt*7))}
 camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
-const d=nearestDoor(),nearLift=nearestLift(),prompt=document.getElementById('prompt');if(!inRoom&&!liftOpen&&(d||nearLift)){prompt.style.display='block';prompt.textContent=nearLift?'E — LIFTNI CHAQIRISH':(d.open?'E — XONAGA KIRISH':'E — ESHIKNI OCHISH')}else prompt.style.display='none';
+const d=nearestDoor(),nearLift=nearestLift(),prompt=document.getElementById('prompt');if(!liftOpen&&(d||nearLift)){prompt.style.display='block';prompt.textContent=nearLift?'E — LIFTNI CHAQIRISH':(d.open?'E — XONAGA KIRISH':'E — ESHIKNI OCHISH')}else prompt.style.display='none';
 renderer.render(scene,camera);requestAnimationFrame(animate)}
-renderer.domElement.addEventListener('click',()=>{if(!liftOpen&&!inRoom){renderer.domElement.requestPointerLock?.()}});
+renderer.domElement.addEventListener('click',()=>{if(!liftOpen){renderer.domElement.requestPointerLock?.()}});
 document.addEventListener('pointerlockchange',()=>{pointer=document.pointerLockElement===renderer.domElement});
 document.addEventListener('mousemove',e=>{if(pointer){yaw-=e.movementX*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.0022))}});
 document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key==='Escape'){liftOpen=false;document.getElementById('elevator').style.display='none';document.exitPointerLock?.()}});
