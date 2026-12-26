@@ -8,8 +8,8 @@
 </style>
 </head>
 <body><main id="game">
-<header class="top"><div><div class="brand">ULTIMATE FIGHT</div><div class="sub">ARCADE CHAMPIONSHIP</div></div><div style="display:flex;align-items:center;gap:10px"><button class="arena-btn" id="arenaBtn">ARENA: NEON CITY</button><div class="sub">PLAYER 1 <span style="color:#ffb84d">VS</span> CPU</div></div></header>
-<section class="arena"><div class="hud"><div><div class="name">KAIRO · PLAYER</div><div class="bar"><div id="hp1" class="fill"></div></div><div class="bar" style="height:6px;margin-top:5px;border:0"><div id="en1" class="fill" style="background:linear-gradient(90deg,#35d9ff,#a5fbff)"></div></div></div><div class="timer" id="timer">99</div><div class="right"><div class="name">VEX · CPU</div><div class="bar"><div id="hp2" class="fill"></div></div><div class="bar" style="height:6px;margin-top:5px;border:0"><div id="en2" class="fill" style="background:linear-gradient(90deg,#35d9ff,#a5fbff)"></div></div></div></div>
+<header class="top"><div><div class="brand">ULTIMATE FIGHT</div><div class="sub">ARCADE CHAMPIONSHIP</div></div><div style="display:flex;align-items:center;gap:10px"><button class="arena-btn" id="heroBtn">FIGHTER: KAIRO</button><button class="arena-btn" id="arenaBtn">ARENA: NEON CITY</button><div class="sub">PLAYER 1 <span style="color:#ffb84d">VS</span> CPU</div></div></header>
+<section class="arena"><div class="hud"><div><div class="name" id="playerName">KAIRO · PLAYER</div><div class="bar"><div id="hp1" class="fill"></div></div><div class="bar" style="height:6px;margin-top:5px;border:0"><div id="en1" class="fill" style="background:linear-gradient(90deg,#35d9ff,#a5fbff)"></div></div></div><div class="timer" id="timer">99</div><div class="right"><div class="name">VEX · CPU</div><div class="bar"><div id="hp2" class="fill"></div></div><div class="bar" style="height:6px;margin-top:5px;border:0"><div id="en2" class="fill" style="background:linear-gradient(90deg,#35d9ff,#a5fbff)"></div></div></div></div>
 <div class="canvas-wrap"><canvas id="c" width="960" height="540"></canvas></div>
 <div class="overlay" id="overlay"><div class="panel"><h1 id="headline">ULTIMATE FIGHT</h1><p id="message">Arena jangiga tayyormisan? Raqibni yeng, chempion bo‘l!</p><button class="btn" id="start">JANGNI BOSHLASH</button></div></div>
 </section>
@@ -20,11 +20,12 @@
 <script>
 (()=>{
 const c=document.getElementById('c'),x=c.getContext('2d'),$=id=>document.getElementById(id);
-let keys={},active=false,time=99,last=0,elapsed=0,shake=0,particles=[],winner='',timeBank=0,arenaIndex=0;
+let keys={},active=false,time=99,last=0,elapsed=0,shake=0,particles=[],winner='',timeBank=0,arenaIndex=0,heroIndex=0;
 const floor=450;
 function fighter(x0,color,accent,name,face){return{x:x0,y:floor,vx:0,vy:0,hp:100,color,accent,name,face,dir:face,ground:true,guard:false,attack:0,kind:'',cool:0,flash:0,energy:0}}
 let p1,p2;
-function reset(){p1=fighter(280,'#168db2','#73edff','KAIRO',1);p2=fighter(680,'#9b3154','#ff9b61','VEX',-1);time=99;timeBank=0;particles=[];shake=0;winner='';$('hp1').style.width='100%';$('hp2').style.width='100%';$('en1').style.width='0%';$('en2').style.width='0%';$('timer').textContent='99'}
+const heroes=[{name:'KAIRO',color:'#168db2',accent:'#73edff'},{name:'EMBER',color:'#b8442e',accent:'#ffd078'},{name:'VOLT',color:'#6846b5',accent:'#c5a0ff'}];
+function reset(){const h=heroes[heroIndex];p1=fighter(280,h.color,h.accent,h.name,1);$('playerName').textContent=h.name+' · PLAYER';p2=fighter(680,'#9b3154','#ff9b61','VEX',-1);time=99;timeBank=0;particles=[];shake=0;winner='';$('hp1').style.width='100%';$('hp2').style.width='100%';$('en1').style.width='0%';$('en2').style.width='0%';$('timer').textContent='99'}
 function burst(px,py,col,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*6;particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,life:25+Math.random()*20,col})}}
 function hit(a,b,power,kind){if(a.cool>0||a.attack>0)return;a.attack=kind==='special'?32:20;a.kind=kind;a.cool=kind==='special'?85:kind==='kick'?32:23;a.energy=Math.max(0,a.energy-(kind==='special'?45:0));let reach=kind==='special'?240:kind==='kick'?105:85;let dist=Math.abs(a.x-b.x);if(dist<reach&&Math.abs(a.y-b.y)<100){if(b.guard){power*=.22;burst(b.x,b.y-85,'#8deaff',5)}else{b.hp=Math.max(0,b.hp-power);a.energy=Math.min(100,a.energy+(kind==='special'?0:power*1.8));b.energy=Math.min(100,b.energy+power*.45);b.vx=a.dir*(kind==='special'?10:kind==='kick'?7:5);b.flash=12;shake=kind==='special'?13:6;burst(b.x-a.dir*18,b.y-85,kind==='special'?'#ffb33f':'#f8e3a2',kind==='special'?28:12);if(kind==='special')burst(b.x,b.y-90,'#ff542e',18)}}
 }
@@ -55,7 +56,7 @@ function frame(ts){let dt=Math.min(2,(ts-last)/16.67||1);last=ts;elapsed=ts;if(a
 if(p1.hp<=0||p2.hp<=0||time<=0){active=false;winner=p1.hp===p2.hp?'DURANG!':p1.hp>p2.hp?'KAIRO G‘OLIB!':'VEX G‘OLIB!';$('headline').textContent=winner;$('message').textContent='Yana bir raund jang qilamizmi?';$('start').textContent='QAYTA O‘YNASH';$('overlay').style.display='flex'}}
 draw()}function update(a,b,player,dt){updateF(a,b,player,dt)}
 function start(){reset();active=true;$('overlay').style.display='none';last=performance.now()}
-$('start').addEventListener('click',start);$('arenaBtn').addEventListener('click',()=>{arenaIndex=(arenaIndex+1)%3;const names=['NEON CITY','ICE TEMPLE','SUNSET DOJO'];$('arenaBtn').textContent='ARENA: '+names[arenaIndex];burst(480,270,['#ffb44a','#7cecff','#ffd078'][arenaIndex],24)});
+$('start').addEventListener('click',start);$('heroBtn').addEventListener('click',()=>{if(active)return;heroIndex=(heroIndex+1)%heroes.length;$('heroBtn').textContent='FIGHTER: '+heroes[heroIndex].name;reset()});$('arenaBtn').addEventListener('click',()=>{arenaIndex=(arenaIndex+1)%3;const names=['NEON CITY','ICE TEMPLE','SUNSET DOJO'];$('arenaBtn').textContent='ARENA: '+names[arenaIndex];burst(480,270,['#ffb44a','#7cecff','#ffd078'][arenaIndex],24)});
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowleft','arrowright','arrowup'].includes(k))e.preventDefault();keys[k]=true;if(k==='enter'&&!active)start()});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
