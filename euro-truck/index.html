@@ -64,8 +64,20 @@ for(let i=0;i<120;i++){const z=25-i*13;const side=i%2?1:-1;const x=side*(19+Math
 if(i%2===0){const tx=side*(13+Math.random()*8);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,3,7),material(0x65482c));trunk.position.set(tx,1.5,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random(),8,6),material(0x4f713e));crown.position.set(tx,4,z);crown.castShadow=true;scene.add(crown)}
 if(i%6===0){const bx=side*(24+Math.random()*20);const bh=4+Math.random()*3;meshBox(scene,8,bh,7,material(i%12?0xcbb897:0xd5d0c4),bx,bh/2,z-15);const roof=new THREE.Mesh(new THREE.ConeGeometry(6,2,4),material(0x914d37));roof.position.set(bx,bh+1,z-15);roof.rotation.y=Math.PI/4;scene.add(roof)}}
 const truck=new THREE.Group();scene.add(truck);
-meshBox(truck,2.65,.72,6.2,material(0x8f2027,.4,.25),0,1.25,.2);
-meshBox(truck,2.45,2.4,2.45,material(0xd9dcda,.3,.2),0,2.65,1.35);
+// Smooth bevelled body panels: rounded silhouettes catch highlights instead of sharp cube edges.
+function roundedPrism(w,h,d,r,mat,bevel=.055){
+ const s=new THREE.Shape(),x=-w/2,y=-h/2;
+ s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);
+ s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+ s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);
+ s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+ const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:5});
+ g.translate(0,0,-d/2);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m;
+}
+function bodyPart(parent,w,h,d,r,mat,x,y,z,b=.055){const m=roundedPrism(w,h,d,r,mat,b);m.position.set(x,y,z);parent.add(m);return m}
+const cabPaint=material(0xd9dcda,.27,.28), trailerPaint=material(0xe9e9e4,.42,.12), redPaint=material(0x8f2027,.3,.32);
+bodyPart(truck,2.65,.72,6.2,.22,redPaint,0,1.25,.2,.07);
+bodyPart(truck,2.45,2.4,2.45,.22,cabPaint,0,2.65,1.35,.09);
 meshBox(truck,2.5,.25,2.35,mats.chrome,0,3.95,1.35);
 meshBox(truck,2.2,1.05,.08,mats.glass,0,3.05,2.6);meshBox(truck,2.22,.9,.08,mats.glass,0,2.4,.1);
 meshBox(truck,2.12,.16,.42,mats.chrome,0,1.55,2.72);
@@ -75,9 +87,14 @@ meshBox(truck,.62,.12,.04,mats.chrome,0,3.78,2.73);meshBox(truck,.08,.42,.08,mat
 for(const sx of [-1,1]){const arm=meshBox(truck,.12,.12,.65,mats.black,sx*1.36,3.05,1.9);arm.rotation.x=-.12;meshBox(truck,.16,.34,.12,mats.black,sx*1.5,3.13,1.62);meshBox(truck,.2,.24,.08,mats.glass,sx*1.5,3.15,1.55)}
 meshBox(truck,2.05,.06,.05,mats.black,0,3.98,2.67);meshBox(truck,2.45,.27,.32,mats.black,0,1.18,2.8);
 for(const x of [-1.25,1.25]){meshBox(truck,.2,.35,.38,material(0xffe5a0),x,1.95,2.7);meshBox(truck,.18,.2,.3,material(0xff3025),x,1.95,-2.85);meshBox(truck,.12,.9,.12,mats.chrome,x,2.8,2.65)}
-meshBox(truck,2.55,3.15,8.2,mats.white,0,3.05,-5.2);meshBox(truck,2.58,.15,8.25,mats.chrome,0,1.42,-5.2);meshBox(truck,2.58,.15,8.25,mats.chrome,0,4.65,-5.2);
+bodyPart(truck,2.55,3.15,8.2,.16,trailerPaint,0,3.05,-5.2,.075);
+// Trailer corner protection, side rub rails and rear frame
+for(const sx of [-1,1]){bodyPart(truck,.075,3.02,.09,.035,mats.chrome,sx*1.285,3.05,-5.2,.018);bodyPart(truck,.055,.09,7.75,.025,mats.chrome,sx*1.29,2.12,-5.2,.018);bodyPart(truck,.055,.09,7.75,.025,mats.chrome,sx*1.29,4.0,-5.2,.018)}
+bodyPart(truck,2.5,.12,.12,.04,mats.chrome,0,4.67,-5.2,.02);
+// Subtle door seams and handles on both sides of the cab
+for(const sx of [-1,1]){const seam=meshBox(truck,.018,1.55,.018,mats.chrome,sx*1.231,2.65,.8);seam.material=material(0x7e898b,.7,.25);meshBox(truck,.035,.055,.22,mats.chrome,sx*1.25,2.75,.35)}meshBox(truck,2.58,.15,8.25,mats.chrome,0,1.42,-5.2);meshBox(truck,2.58,.15,8.25,mats.chrome,0,4.65,-5.2);
 const wheels=[];function addWheel(parent,x,y,z,r=.59){const pivot=new THREE.Group();pivot.position.set(x,y,z);parent.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.38,20),mats.rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.46,r*.46,.4,16),mats.chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);for(let k=0;k<8;k++){const spoke=meshBox(pivot,.045,r*.68,.055,mats.chrome,0,0,0);spoke.position.y=Math.cos(k*Math.PI/4)*r*.24;spoke.position.z=Math.sin(k*Math.PI/4)*r*.24;spoke.rotation.x=k*Math.PI/4}const cap=new THREE.Mesh(new THREE.SphereGeometry(r*.13,10,8),mats.chrome);cap.position.x=.22;pivot.add(cap);wheels.push(pivot);return pivot}
-for(const z of [-7.8,-3.1])for(const x of [-1.32,1.32])addWheel(truck,x,.72,z,.62);
+for(const z of [-7.8,-3.1])for(const x of [-1.32,1.32]){addWheel(truck,x,.72,z,.62);for(const sx of [-1,1]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.78,.095,8,24,Math.PI),mats.black);arch.rotation.y=Math.PI/2;arch.position.set(sx*1.39,.72,z);arch.castShadow=true;truck.add(arch)}}
 for(const z of [-1.8,2])for(const x of [-1.4,1.4])addWheel(truck,x,.72,z);
 truck.position.set(0,0,8);
 // Traffic vehicles
