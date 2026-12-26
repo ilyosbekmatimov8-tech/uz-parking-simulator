@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CAR PARKING MULTIPLAYER 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext y=%2250%22 font-size=%2250%22%3E🚘%3C/text%3E%3C/svg%3E">
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>TOSHKENT SHASHKA 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext y=%2250%22 font-size=%2250%22%3E🚘%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
 .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.panel{background:#101b2be8;border:1px solid #ffffff2b;border-radius:13px;padding:10px 13px;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px)}.brand{font-weight:900;letter-spacing:1px}.sub{font-size:10px;color:#b6c9d8;margin-top:4px}.stats{display:flex;gap:7px}.stat{text-align:center;min-width:65px;font-size:10px;color:#b6c9d8}.stat b{display:block;font-size:18px;color:#ffd36a;margin-top:3px}.actions{display:flex;gap:6px;pointer-events:auto}button,select{border:1px solid #ffffff35;border-radius:10px;background:#1c3045;color:white;padding:10px 12px;font-weight:bold;font-size:12px}button:active{transform:scale(.96)}#mission{position:fixed;left:12px;top:82px;max-width:245px;font-size:12px;line-height:1.5}#garage{position:fixed;right:12px;top:82px;pointer-events:auto}#speedbox{position:fixed;right:16px;bottom:110px;text-align:right;text-shadow:0 2px 8px #000;pointer-events:none}#funhud{position:fixed;right:12px;top:82px;display:flex;gap:7px;pointer-events:none}#funhud .panel{text-align:center;font-size:10px;color:#c9d9e8;padding:8px 11px}#funhud b{display:block;color:#ffd36a;font-size:17px;margin-top:3px}#nitro{position:fixed;right:16px;bottom:190px;width:84px;height:45px;background:#0b8bb8eF;border-color:#7de7ff;font-size:12px;touch-action:none}#nitro:active{background:#16c6f3}#mission{z-index:2}#speed{font-size:40px;font-weight:900}#gear{font-size:11px;color:#d7e5f1}#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:30px;font-weight:900;text-shadow:0 3px 15px #000;display:none;text-align:center}#toast small{display:block;font-size:13px}#controls{position:fixed;left:0;right:0;bottom:13px;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}.group{display:flex;gap:8px;pointer-events:auto}.control{width:58px;height:58px;border-radius:17px;font-size:20px;background:#122a40eF;touch-action:none;user-select:none}.pedal{width:70px;height:66px;font-size:12px;background:#12604ceF}.brake{background:#853d38ef}.hint{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);font-size:11px;color:#e2edf5;background:#101b2bd9;padding:7px 11px;border-radius:20px;white-space:nowrap}#location{position:fixed;left:12px;bottom:12px;font-size:10px;color:#d6e3ed;background:#101b2bd9;padding:7px 10px;border-radius:9px}@media(min-width:800px){.hint{bottom:18px}.control{width:55px;height:55px}}
@@ -9,11 +9,11 @@
 #garagePanel.open{display:block}.garageHead{display:flex;justify-content:space-between;align-items:center;font-size:18px}.garageHead small{display:block;color:#9eb6ca;font-size:11px;margin-top:5px}.garageMoney{margin:14px 0;padding:10px;border-radius:10px;background:#17344a;color:#d4e8f4}.garageMoney b{color:#ffd36a}.carShop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.carCard{padding:12px;border:1px solid #ffffff25;border-radius:12px;background:#14283a}.carCard b{display:block;font-size:14px}.carCard small{display:block;color:#a9c0d2;margin:5px 0 9px}.carCard button{width:100%;background:#176c55}.carCard button.locked{background:#47566a}.tuneArea,.missionShop{margin-top:16px;padding-top:12px;border-top:1px solid #ffffff25}.paintChoices{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.paintDot{width:34px;height:34px;border-radius:50%;border:2px solid white;padding:0}.tuneButtons{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.tuneButtons button{flex:1}.missionShop button{background:#175d85}
 @media(max-width:420px){#garagePanel{padding:12px}.carCard{padding:9px}.garageHead{font-size:16px}}
 </style></head><body><div id="game"></div>
-<div class="hud"><div class="panel"><div class="brand">🚘 CAR PARKING 3D</div><div class="sub">PARKING SIMULATOR • 3D</div></div><div class="stats"><div class="panel stat">HOLAT<b id="mode">ERKIN</b></div><div class="panel stat">MASOFA<b id="distance">0.0 km</b></div><div class="panel stat">VAQT<b id="clock">12:00</b></div></div><div class="actions"><button id="camera">📷 KAMERA</button><button id="night">🌙 TUN</button><button id="reset">↻</button></div></div>
-<div id="mission" class="panel">🅿️ <b>Parkovka sinovi</b><br>Ko‘k joyga boring, mashinani to‘g‘ri joylashtiring va to‘liq to‘xtang.<br>🔧 Yashil servisda mashinani ta’mirlang va nitroni to‘ldiring.</div>
+<div class="hud"><div class="panel"><div class="brand">🏁 TOSHKENT SHASHKA 3D</div><div class="sub">REAL CITY TRAFFIC • STREET OVERTAKING</div></div><div class="stats"><div class="panel stat">HOLAT<b id="mode">ERKIN</b></div><div class="panel stat">MASOFA<b id="distance">0.0 km</b></div><div class="panel stat">VAQT<b id="clock">12:00</b></div></div><div class="actions"><button id="camera">📷 KAMERA</button><button id="night">🌙 TUN</button><button id="reset">↻</button></div></div>
+<div id="mission" class="panel">🏁 <b>Toshkent shashkasi</b><br>Tirbandlikdagi mashinalarni xavfsiz quvib o‘ting. Yaqin o‘tishlar uchun bonus oling!<br>💥 To‘qnashuvdan ehtiyot bo‘ling.</div>
 <div id="garage"><button id="garageOpen">🚗 GARAJ</button></div><div id="garagePanel"><div class="garageHead"><div><b>🚘 AVTO GARAJ</b><small>Mashina tanlang va tuning qiling</small></div><button id="garageClose">✕</button></div><div class="garageMoney">💰 Hisob: <b id="garageCash">15 000</b></div><div id="carShop" class="carShop"></div><div class="tuneArea"><b>🎨 BO‘YOQ</b><div id="paintChoices" class="paintChoices"></div><div class="tuneButtons"><button id="rimTune">🛞 Disklarni almashtirish</button><button id="spoilerTune">🏁 Spoiler qo‘shish</button></div></div><div class="missionShop"><b>🏆 MISSIYALAR</b><div class="tuneButtons"><button id="parkingMission">🅿️ Parkovka</button><button id="raceMission">🏁 Shahar poygasi</button></div></div></div>
 <div id="speedbox"><div id="speed">0</div><div id="gear">KM/H · N</div></div><div id="funhud"><div class="panel">💰 HISOB<b id="cash">0</b></div><div class="panel">⚡ NITRO<b id="nitrolevel">100%</b></div></div><button id="nitro" data-key="nitro">⚡ NITRO</button><div id="toast"></div>
-<div class="hint">WASD / strelkalar • SHIFT — NITRO • C — kamera • SPACE — tormoz</div><div id="location">📍 TOSHKENT • PARKING ZONE</div>
+<div class="hint">WASD / strelkalar • SHIFT — NITRO • C — kamera • SPACE — tormoz</div><div id="location">📍 TOSHKENT • SHAHAR KO‘CHALARI</div>
 <div id="controls"><div class="group"><button class="control" data-key="left">◀</button><button class="control" data-key="right">▶</button></div><div class="group"><button class="control pedal brake" data-key="brake">TORMOZ</button><button class="control pedal" data-key="gas">GAZ ▲</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -262,10 +262,10 @@ makeBillboard(115,11.5,Math.PI,'AVTO CITY','EHTIYOT BO‘LING');
 makeBillboard(11.5,-95,Math.PI/2,'UZBEKISTAN','YO‘LLAR HAMMA UCHUN');
 
 // Simple car model with headlights, glass, wheels
-const colors=[0x087fd1,0x263b55,0xc51f43,0xffa900],names=['Cobalt','Gentra','Malibu','Sport'];
+const colors=[0x087fd1,0x263b55,0xc51f43,0xffa900,0x20252b],names=['Cobalt','Gentra','Malibu','Sport','BMW M5'];
 function makeCar(i){
  const root=new T.Group(),body=new T.MeshPhysicalMaterial({color:colors[i],roughness:.19,metalness:.52,clearcoat:1,clearcoatRoughness:.11}),trim=mat(0x10161d,.36,.28),tire=mat(0x090c10,.98),rim=new T.MeshStandardMaterial({color:0xcbd5dc,roughness:.2,metalness:.92}),chrome=new T.MeshStandardMaterial({color:0xe4edf1,roughness:.16,metalness:.95}),lamp=new T.MeshStandardMaterial({color:0xfff2c7,emissive:0xffd77a,emissiveIntensity:.75,roughness:.16}),tail=new T.MeshStandardMaterial({color:0xc91621,emissive:0x9d0610,emissiveIntensity:.5}),glass=new T.MeshStandardMaterial({color:0x18394b,roughness:.12,metalness:.35});
- const sport=i===3,wide=sport?2.2:2.1;
+ const sport=i===3||i===4,wide=sport?2.2:2.1;
  const addLine=(pts,color=0x101820,opacity=.8)=>{const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.Line(g,new T.LineBasicMaterial({color,transparent:true,opacity}));root.add(l)};
  // Lower body, bonnet, boot and shaped bumpers
  const lowerShape=new T.Shape();lowerShape.moveTo(-wide*.48,.02);lowerShape.quadraticCurveTo(-wide*.55,.02,-wide*.5,.16);lowerShape.lineTo(-wide*.47,.42);lowerShape.quadraticCurveTo(-wide*.45,.53,-wide*.32,.54);lowerShape.lineTo(wide*.32,.54);lowerShape.quadraticCurveTo(wide*.45,.53,wide*.47,.42);lowerShape.lineTo(wide*.5,.16);lowerShape.quadraticCurveTo(wide*.55,.02,wide*.48,.02);lowerShape.closePath();const lowerGeo=new T.ExtrudeGeometry(lowerShape,{depth:4.35,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055});lowerGeo.translate(0,0,-2.175);const lowerMesh=new T.Mesh(lowerGeo,body);lowerMesh.position.y=.39;lowerMesh.castShadow=true;lowerMesh.receiveShadow=true;root.add(lowerMesh);
@@ -364,8 +364,8 @@ function setNightMode(on){
 }
 let carId=0,player=makeCar(0);addPlayerLights(player);scene.add(player);player.position.set(0,0,30);player.rotation.y=0;
 let keys={},speed=0,steer=0,camMode=0,totalDistance=0,missionActive=false,missionTime=0,checkpointDone=false;let traffic=[];let cash=Number(localStorage.getItem("cps_cash")??15000),nitro=100,driftPoints=0;const pickups=[];
-function makeTraffic(i){let c=makeCar(i%4);scene.add(c);return {mesh:c,axis:i%2,offset:(i%2? -150:150)+Math.floor(i/2)*24,progress:-190-i*37,speed:9+(i%4)*3}}
-for(let i=0;i<9;i++)traffic.push(makeTraffic(i));
+function makeTraffic(i){let c=makeCar(i%4);scene.add(c);const lane=i%2===0?-3.75:3.75;return {mesh:c,axis:1,offset:lane,progress:-190+Math.floor(i/2)*66,speed:11+(i%5)*2.8,nearMissCooldown:0}}
+for(let i=0;i<12;i++)traffic.push(makeTraffic(i));
 
 const pedestrians=[];
 function makePedestrian(i){
@@ -407,7 +407,7 @@ function reset(){player.position.set(0,0,30);player.rotation.y=0;speed=0;steer=0
 function swapCar(i){scene.remove(player);carId=i;player=makeCar(i);addPlayerLights(player);scene.add(player);setNightMode(nightMode);reset();applyCurrentTune();document.getElementById('mission').innerHTML='🚘 <b>'+names[i]+'</b> tanlandi. Shahar bo‘ylab erkin haydang!'}
 function startMission(){missionActive=true;missionTime=120;checkpointDone=false;document.getElementById('mode').textContent='PARK';document.getElementById('mission').innerHTML='🅿️ <b>Parkovka vazifasi</b><br>Ko‘k chiziqlar ichiga sekin kiring. Mashina tekis tursin va to‘liq to‘xtang.'}
 
-const carPrices=[0,8500,18000,32000],ownedCars=new Set([0,...JSON.parse(localStorage.getItem("cps_owned")||"[]")]),paintPalette=[0x087fd1,0xe6e8eb,0xc51f43,0x171b22,0xffa900,0x16864a,0x6b42a5,0xeeee33];
+const carPrices=[0,8500,18000,32000,48000],ownedCars=new Set([0,...JSON.parse(localStorage.getItem("cps_owned")||"[]")]),paintPalette=[0x087fd1,0xe6e8eb,0xc51f43,0x171b22,0xffa900,0x16864a,0x6b42a5,0xeeee33];
 let rimStyle=Number(localStorage.getItem("cps_rims")||0),spoilerOn=localStorage.getItem("cps_spoiler")==="1",paintColor=Number(localStorage.getItem("cps_paint")||colors[0]);
 const garagePanel=document.getElementById('garagePanel');
 function formatCash(n){return Math.floor(n).toLocaleString('uz-UZ')}
@@ -529,19 +529,24 @@ function update(dt){
   const targetWheelTurn=-steeringAngle*2.15;
   player.userData.steeringWheel.rotation.z+=(targetWheelTurn-player.userData.steeringWheel.rotation.z)*(1-Math.exp(-dt*7));
  }
- // Traffic cars move continuously; impacts transfer momentum and damage the player's car.
+ // Traffic flows along the main Toshkent avenue. Safe close passes earn points.
  traffic.forEach(t=>{
-  t.progress+=t.speed*dt;if(t.progress>210)t.progress=-210;
-  if(t.axis===0){t.mesh.position.set(t.progress,0,t.offset);t.mesh.rotation.y=Math.PI/2;}
-  else{t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0;}
+  t.progress+=t.speed*dt;if(t.progress>230)t.progress=-230;
+  t.mesh.position.set(t.offset,0,t.progress);t.mesh.rotation.y=0;
+  if(t.nearMissCooldown>0)t.nearMissCooldown-=dt;
   const gap=t.mesh.position.distanceTo(player.position);
-  if(gap<3.5){
+  if(gap<5.6&&gap>=3.35&&Math.abs(speed)>9&&t.nearMissCooldown<=0){
+   t.nearMissCooldown=3.2;cash+=50;driftPoints+=50;
+   document.getElementById("toast").innerHTML="⚡ YAQIN O‘TISH!<small>+50 ball</small>";
+   document.getElementById("toast").style.display="block";
+   setTimeout(()=>document.getElementById("toast").style.display="none",850);
+  }
+  if(gap<3.35){
    if(Math.abs(speed)>5)crashCar(Math.min(.78,Math.abs(speed)/62),true);
    speed*=.16;player.userData.sideSlip*=.25;
    const push=player.position.clone().sub(t.mesh.position);
-   // Two cars can occupy the exact same point; never normalize a zero vector.
-   if(push.lengthSq()<1e-8){push.set(t.axis===0?1:0,0,t.axis===1?1:0)}
-   push.normalize();player.position.add(push.multiplyScalar(.35));
+   if(push.lengthSq()<1e-8)push.set(1,0,0);
+   push.normalize();player.position.add(push.multiplyScalar(.42));
   }
  });
  // Service station repairs damage and replenishes nitro when the car is nearly stopped.
@@ -552,8 +557,7 @@ function update(dt){
   if(hadDamage||hadNitro){document.getElementById('toast').innerHTML='🔧 SERVIS!<small>Mashina ta’mirlandi · Nitro 100%</small>';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',1500)}
  }
  if(!keys.nitro)nitro=Math.min(100,nitro+dt*2.2);
- // Drift scoring rewards controlled cornering; coins reward exploring the city.
- if(Math.abs(speed)>17&&Math.abs(steer)>.48){driftPoints+=dt*(Math.abs(speed)*.75);if(Math.floor(driftPoints/30)>Math.floor((driftPoints-dt*Math.abs(speed)*.75)/30)){cash+=5;document.getElementById('toast').innerHTML='🔥 DRIFT BONUS +5';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',650);}}
+ // Shashka rewards clean overtakes, not drifting. Keep the car stable and avoid impacts.
  pickups.forEach((c,i)=>{if(c.userData.active){c.rotation.z+=dt*2.5;c.position.y=1.2+Math.sin(performance.now()*.003+i)*.16;if(c.position.distanceTo(player.position)<3.2){c.userData.active=false;c.visible=false;cash+=25;document.getElementById('toast').innerHTML='🪙 +25 TANGA!';document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',900);setTimeout(()=>placeCoin(c,(i+Math.floor(Math.random()*5)+1)%12),4500);}}});
  document.getElementById('cash').textContent=formatCash(cash);localStorage.setItem('cps_cash',String(cash));
  document.getElementById('nitrolevel').textContent=Math.round(nitro)+'%';
