@@ -31,11 +31,11 @@ for(let x of [-12.7,12.7])for(let z of [-10.5,10.5])box(hotel,x,19,z,.3,38,.3,go
 const floors=[],doors=[],roomMeshes=[],liftZone={x:0,z:-5.7};const floorY=f=>1+f*4.25;
 const doorMat=mat(0x573821,.36),doorTrim=mat(0xc9a96c,.25,.65);
 function addRoom(f,side,index){const y=floorY(f),z=side===0?5.9:-5.9,x=-7.2+index*4.8;const g=new T.Group();g.position.set(x,y,z);hotel.add(g);
-const frontZ=side===0? -2.6:2.6; // room interior extends outward from corridor
+const frontZ=side===0? -1.0:1.0; // room interior extends outward from corridor
 // Corridor-facing partition with a real doorway opening.
-const entryZ=side===0?-2.6:2.6;
-box(g,-1.82,1.55,entryZ,.86,3.1,.16,wall);
-box(g,.72,1.55,entryZ,3.06,3.1,.16,wall);
+const entryZ=side===0?-1.0:1.0;
+box(g,-1.95,1.55,entryZ,.60,3.1,.16,wall);
+box(g,.82,1.55,entryZ,2.86,3.1,.16,wall);
 box(g,-1.10,2.98,entryZ,1.45,.24,.16,wall);
 
 box(g,0,.06,side===0?2.6:-2.6,4.5,.12,5.0,carpet);
