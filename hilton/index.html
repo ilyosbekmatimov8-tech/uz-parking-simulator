@@ -37,7 +37,12 @@ box(g,0,.06,side===0?2.6:-2.6,4.5,.12,5.0,carpet);
 box(g,0,3.12,side===0?2.6:-2.6,4.5,.16,cream);
 const d=new T.Group();d.position.set(-1.55,0,frontZ);g.add(d);const panel=box(d,.48,1.2,0,.96,2.4,.14,doorMat);box(d,.48,1.2,side===0?.1:-.1,.08,2.45,.09,doorTrim);const knob=cylinder(d,.82,1.18,.12,.07,.07,.09,gold);knob.rotation.z=Math.PI/2;doors.push({group:d,angle:0,open:false,room:f+'-'+side+'-'+index,hinge:side===0?1:-1,base:d.rotation.y,roomGroup:g,frontZ,x:x-1.55,worldZ:z+frontZ,y,side,index});
 const roomCenterZ=side===0?2.55:-2.55;const insideZ=side===0?2.35:-2.35;
-box(g,0,.12,roomCenterZ,4.5,.22,7.2,wood);\n// Fully furnished, bright guest room with side walls, panoramic window and warm lighting.\nbox(g,-2.18,1.65,roomCenterZ,.14,3.1,7.2,wall);box(g,2.18,1.65,roomCenterZ,.14,3.1,7.2,wall);\nbox(g,0,1.65,side===0?5.9:-5.9,4.35,3.1,.14,wall);\nbox(g,0,1.95,side===0?5.82:-5.82,3.65,1.9,.08,glass);\nbox(g,0,.35,roomCenterZ,4.3,.12,7.0,carpet);
+box(g,0,.12,roomCenterZ,4.5,.22,7.2,wood);
+// Fully furnished, bright guest room with side walls, panoramic window and warm lighting.
+box(g,-2.18,1.65,roomCenterZ,.14,3.1,7.2,wall);box(g,2.18,1.65,roomCenterZ,.14,3.1,7.2,wall);
+box(g,0,1.65,side===0?5.9:-5.9,4.35,3.1,.14,wall);
+box(g,0,1.95,side===0?5.82:-5.82,3.65,1.9,.08,glass);
+box(g,0,.35,roomCenterZ,4.3,.12,7.0,carpet);
  // King bed with layered duvet, pillows and headboard.
 box(g,0,.85,insideZ+(side===0?-.35:.35),2.45,.55,3.05,cream);box(g,0,1.18,insideZ+(side===0?1.0:-1.0),2.38,.18,2.85,mat(0xf2eee5));box(g,0,1.34,insideZ+(side===0?-.95:.95),2.3,.18,.65,mat(0x9cabb0));
 for(let px of [-.72,.72])box(g,px,1.48,insideZ+(side===0?-.15:.15),.85,.2,.52,mat(0xfaf7ef));
@@ -45,7 +50,9 @@ box(g,0,1.4,insideZ+(side===0?-2.1:2.1),2.65,1.45,.16,darkWood);
 box(g,1.48,.55,insideZ, .62,1.05,.62,wood);box(g,1.48,1.12,insideZ,.7,.08,.7,gold);
 box(g,-1.45,.9,insideZ+(side===0?1.9:-1.9),.9,1.7,.1,black);
 const lamp=cylinder(g,-1.45,1.85,insideZ+(side===0?-1.8:1.8),.32,.12,.48,gold);const shade=new T.Mesh(new T.ConeGeometry(.36,.45,16),cream);shade.position.set(-1.45,2.27,insideZ+(side===0?-1.8:1.8));g.add(shade);
-box(g,0,1.05,side===0?5.65:-5.65,1.25,.12,.12,black);\nbox(g,-1.45,.45,insideZ+(side===0?-.2:.2),.75,.8,.75,wood);box(g,-1.45,.88,insideZ+(side===0?-.2:.2),.82,.08,.82,gold);\nconst roomLight=new T.PointLight(0xffd9a0,8,9);roomLight.position.set(0,2.8,roomCenterZ);g.add(roomLight);
+box(g,0,1.05,side===0?5.65:-5.65,1.25,.12,.12,black);
+box(g,-1.45,.45,insideZ+(side===0?-.2:.2),.75,.8,.75,wood);box(g,-1.45,.88,insideZ+(side===0?-.2:.2),.82,.08,.82,gold);
+const roomLight=new T.PointLight(0xffd9a0,8,9);roomLight.position.set(0,2.8,roomCenterZ);g.add(roomLight);
 textSign(g,'ROOM '+(f*10+index+1),0,2.7,side===0?-.15:.15,.42);
 roomMeshes.push({f,side,index,g,door:doors[doors.length-1]});return g}
 for(let f=0;f<8;f++){const y=floorY(f),fg=new T.Group();fg.position.y=y;hotel.add(fg);floors.push(fg);
@@ -81,7 +88,8 @@ for(let side of [-1,1]){box(scene,side*7,-.05,27,3,.12,38,paving);for(let z=18;z
 for(let x=-5;x<=5;x+=2.5){const bollard=cylinder(scene,x,.55,13,.09,.12,1.1,gold)}
 box(scene,0,-.03,54,100,.2,8,road);for(let x=-45;x<45;x+=8)box(scene,x,.09,54,4,.025,.18,cream);
 const pool=cylinder(scene,0,.04,24,4.2,4.2,.16,marble);const poolWater=new T.Mesh(new T.CircleGeometry(3.85,40),water);poolWater.rotation.x=-Math.PI/2;poolWater.position.set(0,.16,24);scene.add(poolWater);
-\n// Player starts at the grand lobby entrance.
+
+// Player starts at the grand lobby entrance.
 let pos=new T.Vector3(0,1.7,7.7),yaw=0,pitch=0,currentFloor=0,activeRoom=null,inRoom=false,liftOpen=false,transition=null;const keys={};let pointer=false;
 function showToast(a,b=''){const el=document.getElementById('toast');el.innerHTML=a+(b?'<small>'+b+'</small>':'');el.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.style.display='none',1900)}
 function setFloor(f){if(f<0||f>7)return;liftOpen=false;document.getElementById('elevator').style.display='none';const old=pos.clone(),dest=new T.Vector3(0,floorY(f)+1.65,-5.7);transition={start:performance.now(),from:old,to:dest,duration:1250};currentFloor=f;inRoom=false;activeRoom=null;document.getElementById('roomCard').style.display='none';document.getElementById('floorInfo').textContent=(f+1)+'-QAVAT · '+(f===0?'LOBBY':'GUEST FLOOR');showToast((f+1)+'-QAVAT','Lift harakatlanmoqda...')}
