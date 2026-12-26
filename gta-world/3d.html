@@ -24,11 +24,12 @@ const roadMat=mat(0x454b4d),lineMat=mat(0xe8d69a),sideMat=mat(0x9b9a8b),windowMa
 function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 for(let i=-4;i<=4;i++){let p=i*30;box(10,.08,270,roadMat,p,.01,0);box(270,.08,10,roadMat,0,.012,p);box(.18,.03,270,lineMat,p,.07,0);box(270,.03,.18,lineMat,0,.07,p)}
 // sidewalks and 3D city blocks
+const solidBuildings=[];
 const buildingMats=[0xb87956,0xc4ad85,0x829b91,0x8c849d,0xc6a66e,0x718d9a];
 for(let ix=-4;ix<4;ix++)for(let iz=-4;iz<4;iz++){
  const cx=ix*30+15,cz=iz*30+15;box(18,.35,18,sideMat,cx,.15,cz);
  const h=8+((ix*17+iz*31+80)%5)*3;const bm=mat(buildingMats[Math.abs(ix*7+iz*11)%buildingMats.length]);
- box(14,h,14,bm,cx,h/2+.35,cz);
+ box(14,h,14,bm,cx,h/2+.35,cz);solidBuildings.push({minX:cx-7.25,maxX:cx+7.25,minZ:cz-7.25,maxZ:cz+7.25});
  box(14.5,.45,14.5,mat(0x4d5553),cx,h+.55,cz);
  for(let yy=3;yy<h-1;yy+=3)for(let xx=-1;xx<=1;xx++){box(.95,1.25,.12,windowMat,cx+xx*3,yy,cz-7.08);box(.95,1.25,.12,windowMat,cx+xx*3,yy,cz+7.08)}
  for(let zz=-1;zz<=1;zz++){box(.12,1.25,.95,windowMat,cx-7.08,3,cz+zz*3);box(.12,1.25,.95,windowMat,cx+7.08,3,cz+zz*3)}
@@ -49,10 +50,93 @@ function refreshGarage(){document.getElementById('garageBalance').textContent='B
 document.getElementById('garageOpen').onclick=()=>{if(active){refreshGarage();document.getElementById('garage').style.display='grid'}};document.getElementById('garageClose').onclick=()=>document.getElementById('garage').style.display='none';
 document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{let id=b.dataset.car;if(!owned.includes(id)){if(money<types[id].price)return;money-=types[id].price;owned.push(id);document.getElementById('money').textContent='PUL: $'+money.toLocaleString('en-US')}selected=id;const oldPosition=car.position.clone(),oldRotation=car.rotation.clone();scene.remove(car);car=makeCar(carColors[id]);car.position.copy(oldPosition);car.rotation.copy(oldRotation);scene.add(car);refreshGarage()});
 function toggleCar(){if(!inCar&&player.position.distanceTo(car.position)<5){inCar=true;speed=0}else if(inCar){inCar=false;player.position.set(car.position.x+3,0,car.position.z+1)}}
-function update(dt){const actor=inCar?car:player;if(inCar){if(keys.w)speed=Math.min(types[selected].max,speed+dt*9);else if(keys.s)speed=Math.max(-6,speed-dt*11);else speed*=Math.pow(.94,dt*60);if(keys.a)car.rotation.y+=dt*(speed>=0?1:-1)*1.7;if(keys.d)car.rotation.y-=dt*(speed>=0?1:-1)*1.7;car.position.x-=Math.sin(car.rotation.y)*speed*dt;car.position.z-=Math.cos(car.rotation.y)*speed*dt;car.position.x=Math.max(-125,Math.min(125,car.position.x));car.position.z=Math.max(-125,Math.min(125,car.position.z));car.userData.wheels?.forEach(w=>w.rotation.x+=speed*dt*1.8);document.getElementById('speed').textContent='TEZLIK: '+Math.round(Math.abs(speed)*7)}else{let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0);if(x||z){let len=Math.hypot(x,z),sp=keys.shift?10:6;player.position.x+=x/len*sp*dt;player.position.z+=z/len*sp*dt;player.rotation.y=Math.atan2(-x,-z)}document.getElementById('speed').textContent='TEZLIK: 0'}
-traffic.forEach((t,i)=>{t.position.x+=dt*(i%2?5:-4);if(t.position.x>130)t.position.x=-130;if(t.position.x< -130)t.position.x=130;if(inCar&&car.position.distanceTo(t.position)<2.8)speed*=.55});
-let target=inCar?car:player;marks.forEach(m=>{if(!m.got&&target.position.distanceTo(m.group.position)<3.5){m.got=true;m.group.visible=false;found++;money+=500;document.getElementById('count').textContent='TOPILDI: '+found+' / 5';document.getElementById('money').textContent='PUL: $'+money.toLocaleString('en-US');document.getElementById('mission').innerHTML=found===5?'<strong>VAZIFA BAJARILDI!</strong><br>$2 500 mukofot yig‘ding!':'<strong>BARAKALLA!</strong><br>Yana '+(5-found)+' ta halqa qoldi.'}});
-const follow=inCar?car:player;const offset=new THREE.Vector3(0,8,13).applyAxisAngle(new THREE.Vector3(0,1,0),follow.rotation.y);const desired=follow.position.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(follow.position.x,follow.position.y+1.1,follow.position.z)}
+function update(dt){
+ const actor=inCar?car:player;
+ if(inCar){
+  const oldPos=car.position.clone();
+  const max=types[selected].max;
+  if(keys.w)speed=Math.min(max,speed+dt*10);
+  else if(keys.s)speed=Math.max(-7,speed-dt*14);
+  else speed*=Math.pow(.985,dt*60);
+  const steer=(keys.a?1:0)-(keys.d?1:0);
+  const steerAngle=steer*.48;
+  const turnGrip=Math.min(1,Math.abs(speed)/3);
+  car.rotation.y+=steer*dt*(.25+Math.abs(speed)*.085)*Math.sign(speed||1);
+  car.position.x-=Math.sin(car.rotation.y)*speed*dt;
+  car.position.z-=Math.cos(car.rotation.y)*speed*dt;
+
+  // World boundary collision
+  let hit=false;
+  if(car.position.x < -128 || car.position.x > 128 || car.position.z < -128 || car.position.z > 128)hit=true;
+
+  // Building collision: conservative car footprint against each building AABB
+  const radiusX=1.28,radiusZ=2.05;
+  for(const b of solidBuildings){
+   if(car.position.x+radiusX>b.minX && car.position.x-radiusX<b.maxX &&
+      car.position.z+radiusZ>b.minZ && car.position.z-radiusZ<b.maxZ){hit=true;break}
+  }
+
+  // Vehicle-to-vehicle collision with moving traffic
+  for(const t of traffic){
+   const dx=car.position.x-t.position.x,dz=car.position.z-t.position.z;
+   if(dx*dx+dz*dz<Math.pow(2.65,2)){hit=true;break}
+  }
+  if(hit){
+   car.position.copy(oldPos);
+   speed=0;
+  }
+
+  // Front-wheel steering and wheel rotation
+  car.userData.wheels?.forEach((w,i)=>{
+   w.rotation.x+=speed*dt*1.8;
+   w.rotation.y=(i===0||i===2)?steerAngle:0;
+  });
+  document.getElementById('speed').textContent='TEZLIK: '+Math.round(Math.abs(speed)*7);
+ }else{
+  let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0);
+  if(x||z){
+   let len=Math.hypot(x,z),sp=keys.shift?10:6;
+   const old=player.position.clone();
+   player.position.x+=x/len*sp*dt;
+   player.position.z+=z/len*sp*dt;
+   player.rotation.y=Math.atan2(-x,-z);
+   for(const b of solidBuildings){
+    if(player.position.x+.45>b.minX&&player.position.x-.45<b.maxX&&player.position.z+.45>b.minZ&&player.position.z-.45<b.maxZ){player.position.copy(old);break}
+   }
+  }
+  document.getElementById('speed').textContent='TEZLIK: 0';
+ }
+
+ // Move traffic and keep it inside the city bounds
+ traffic.forEach((t,i)=>{
+  const oldX=t.position.x;
+  t.position.x+=dt*(i%2?5:-4);
+  if(t.position.x>130)t.position.x=-130;
+  if(t.position.x< -130)t.position.x=130;
+  if(inCar){
+   const dx=car.position.x-t.position.x,dz=car.position.z-t.position.z;
+   if(dx*dx+dz*dz<Math.pow(2.65,2)){
+    car.position.x=oldX;
+    speed=0;
+   }
+  }
+ });
+
+ const target=inCar?car:player;
+ marks.forEach(m=>{
+  if(!m.got&&target.position.distanceTo(m.group.position)<3.5){
+   m.got=true;m.group.visible=false;found++;money+=500;
+   document.getElementById('count').textContent='TOPILDI: '+found+' / 5';
+   document.getElementById('money').textContent='PUL: $'+money.toLocaleString('en-US');
+   document.getElementById('mission').innerHTML=found===5?'<strong>VAZIFA BAJARILDI!</strong><br>$2 500 mukofot yig‘ding!':'<strong>BARAKALLA!</strong><br>Yana '+(5-found)+' ta halqa qoldi.';
+  }
+ });
+ const follow=inCar?car:player;
+ const offset=new THREE.Vector3(0,8,13).applyAxisAngle(new THREE.Vector3(0,1,0),follow.rotation.y);
+ const desired=follow.position.clone().add(offset);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.lookAt(follow.position.x,follow.position.y+1.1,follow.position.z);
+}
 let last=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(active&&document.getElementById('garage').style.display!=='grid')update(dt);marks.forEach((m,i)=>{if(!m.got){m.group.rotation.y+=dt*.8;m.group.position.y=0.3+Math.sin(performance.now()*.002+i)*.18}});renderer.render(scene,camera)}animate();
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e'&&active)toggleCar()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='e')toggleCar();else keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
