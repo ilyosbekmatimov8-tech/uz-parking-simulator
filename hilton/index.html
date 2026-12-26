@@ -84,6 +84,85 @@ for(let side of [-1,1]){
   }
 }
 
+
+// SECOND EXTERIOR PASS — richer arrival plaza, architectural depth and hotel identity.
+const ivoryStone=mat(0xd5cbbb,.48),blueGlass=new T.MeshPhysicalMaterial({color:0x648da2,roughness:.08,metalness:.32,transparent:true,opacity:.72}),bronze=mat(0x806342,.3,.72),nightGlass=new T.MeshStandardMaterial({color:0x263f50,roughness:.18,metalness:.3,emissive:0x26394a,emissiveIntensity:.35});
+// Deep podium bands and corner piers create a more convincing hotel base.
+for(let side of [-1,1]){
+  box(hotel,side*12.48,1.65,0,.42,3.0,20.8,ivoryStone);
+  box(hotel,side*12.72,2.95,0,.18,.18,21.2,bronze);
+  box(hotel,side*12.72,.28,0,.18,.22,21.2,gold);
+}
+box(hotel,0,3.0,10.78,25.2,.28,.5,bronze);
+box(hotel,0,.18,10.78,25.2,.22,.5,ivoryStone);
+// Recessed window bays with visible mullions and warm interior glow.
+for(let f=0;f<8;f++){
+  const y=4.3+f*4.25;
+  for(let x=-9.75;x<=9.76;x+=3.25){
+    box(hotel,x,y,9.91,2.5,2.82,.08,nightGlass,false);
+    box(hotel,x,y-1.43,9.99,2.52,.12,.12,bronze,false);
+    box(hotel,x,y+1.43,9.99,2.52,.12,.12,bronze,false);
+    box(hotel,x,y,10.0,.075,2.82,.09,bronze,false);
+    const glow=new T.Mesh(new T.PlaneGeometry(2.25,2.5),new T.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.10}));
+    glow.position.set(x,y,9.965);hotel.add(glow);
+  }
+}
+// A taller glass entrance atrium with a framed double-height portal.
+box(hotel,0,2.0,10.96,8.2,4.0,.12,blueGlass,false);
+for(let x of [-4.15,-2.75,-1.38,0,1.38,2.75,4.15])box(hotel,x,2.0,11.06,.09,4.05,.12,bronze,false);
+box(hotel,0,4.08,11.08,8.5,.16,.16,gold,false);
+box(hotel,0,.10,11.08,8.5,.18,.18,gold,false);
+// Grand porte-cochere detailing: coffered underside, downlights and stone capitals.
+box(hotel,0,4.00,13.15,14.8,.12,5.9,ivoryStone);
+for(let x=-6;x<=6;x+=2){
+  for(let z=11.2;z<=15.2;z+=2){
+    const lamp=new T.Mesh(new T.CircleGeometry(.10,16),warmLight);lamp.position.set(x,3.925,z);lamp.rotation.x=-Math.PI/2;hotel.add(lamp);
+  }
+}
+for(let x of [-6.6,6.6]){
+  box(hotel,x,4.22,14.8,.9,.22,.9,gold);
+  box(hotel,x,1.05,14.8,.82,.18,.82,bronze);
+  box(hotel,x,3.35,14.8,.86,.18,.86,bronze);
+}
+// Stone-clad side wings and repeated horizontal floor reveals.
+for(let side of [-1,1]){
+  box(hotel,side*11.78,2.0,0,.32,3.7,20.1,ivoryStone);
+  for(let f=0;f<8;f++){
+    const y=4.3+f*4.25;
+    box(hotel,side*11.84,y-1.68,0,.16,.12,19.5,bronze,false);
+    box(hotel,side*11.84,y+1.68,0,.16,.10,19.5,gold,false);
+  }
+}
+// Hotel name monument at the driveway entrance.
+box(scene,-10,.95,8.5,3.2,1.9,.35,facadeDark);
+box(scene,-10,1.94,8.5,3.3,.12,.42,gold);
+textSign(scene,'HILTON',-10,1.18,8.72,.52);
+// Arrival plaza paving pattern and neat drop-off lane.
+for(let z=12;z<34;z+=3){
+  box(scene,0,-.015,z,8.8,.035,.055,ivoryStone,false);
+  for(let side of [-1,1])box(scene,side*4.35,-.01,z,.055,.035,2.7,ivoryStone,false);
+}
+for(let side of [-1,1]){
+  // Contemporary bollard lights along the pedestrian route.
+  for(let z of [16,23,30]){
+    cylinder(scene,side*8.5,.48,z,.12,.16,.95,bronze);
+    const cap=new T.Mesh(new T.SphereGeometry(.17,12,8),warmLight);cap.position.set(side*8.5,1.0,z);scene.add(cap);
+    const light=new T.PointLight(0xffd6a0,2.2,5);light.position.set(side*8.5,1.1,z);scene.add(light);
+  }
+  // Formal clipped planting beds.
+  box(scene,side*16,.12,18,4.2,.3,8,facadeDark);
+  for(let k=0;k<7;k++){
+    const shrub=new T.Mesh(new T.SphereGeometry(.58,12,10),mat(0x315e43));
+    shrub.position.set(side*16+(k-3)*.55,.63,16.2+(k%2)*3.2);shrub.castShadow=true;scene.add(shrub);
+  }
+}
+// Two flagpoles and understated hotel flags beside the main entrance.
+for(let side of [-1,1]){
+  cylinder(scene,side*7.8,3.0,9.5,.055,.07,6,bronze);
+  const flag=new T.Mesh(new T.PlaneGeometry(1.45,.82),new T.MeshStandardMaterial({color:side===-1?0x173d68:0x8b2635,side:T.DoubleSide,roughness:.8}));
+  flag.position.set(side*7.1,5.25,9.5);scene.add(flag);
+}
+
 // Interior floors, corridors, room shells and interactive animated doors.
 const floors=[],doors=[],roomMeshes=[],liftZone={x:0,z:-5.7};const floorY=f=>1+f*4.25;
 const doorMat=mat(0x573821,.36),doorTrim=mat(0xc9a96c,.25,.65);
