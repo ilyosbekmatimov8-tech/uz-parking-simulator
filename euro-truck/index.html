@@ -72,10 +72,14 @@ let prev=performance.now();function animate(now){requestAnimationFrame(animate);
 if(gas)speed=Math.min(34,speed+9*dt);else speed=Math.max(0,speed-2.2*dt);if(br)speed=Math.max(0,speed-22*dt);
 let turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.lerp(steer,turn,.09);heading+=steer*speed*.0035*dt;truck.rotation.y=heading;
 truck.position.x+=Math.sin(heading)*speed*dt*.48;truck.position.z-=Math.cos(heading)*speed*dt*.48;
-truck.position.x=THREE.MathUtils.clamp(truck.position.x,-6.4,6.4);
+if(truck.position.x < -7.05 || truck.position.x > 7.05){truck.position.x=THREE.MathUtils.clamp(truck.position.x,-7.05,7.05);if(speed>3){damage=Math.min(100,damage+dt*7);speed=Math.max(0,speed-12*dt);document.getElementById('damage').textContent=Math.floor(damage)+'%'}}
 wheels.forEach(o=>{o.pivot.rotation.y=o.x<0?steer*.42:steer*.42});
 dist+=speed*dt*.00011;document.getElementById('speednum').textContent=Math.round(speed*3.6);document.getElementById('distance').textContent=Math.max(0,320-Math.floor(dist))+' km';
-traffic.forEach((g,i)=>{g.position.z+= (speed*.48-3.2)*dt;if(g.position.z>truck.position.z+35){g.position.z=truck.position.z-550-Math.random()*200;g.position.x=(Math.random()<.5?-1:1)*(3.3+Math.random()*1.8)}});
+traffic.forEach((g,i)=>{g.position.z+= (speed*.48-3.2)*dt;if(g.position.z>truck.position.z+35){g.position.z=truck.position.z-550-Math.random()*200;g.position.x=(Math.random()<.5?-1:1)*(3.3+Math.random()*1.8)}
+// Real collision detection between the truck cab and traffic vehicles
+const dx=Math.abs(g.position.x-truck.position.x), dz=Math.abs(g.position.z-truck.position.z);
+if(dx<2.25 && dz<4.1 && !g.userData.hitCooldown){g.userData.hitCooldown=true;damage=Math.min(100,damage+12);speed=Math.max(0,speed*.28);document.getElementById('damage').textContent=Math.floor(damage)+'%';toast('TO‘QNASHUV! TEZLIK PASAYDI');setTimeout(()=>{g.userData.hitCooldown=false;g.position.z=truck.position.z-100-Math.random()*180;g.position.x=(Math.random()<.5?-1:1)*(3.4+Math.random()*1.5)},1100)}
+});
 if(Math.abs(truck.position.x)>6.2&&speed>5){damage=Math.min(100,damage+dt*1.2);document.getElementById('damage').textContent=Math.floor(damage)+'%'}
 }updateCamera(dt);renderer.render(scene,camera)}
 requestAnimationFrame(animate);
