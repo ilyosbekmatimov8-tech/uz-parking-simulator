@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>HILTON HOTEL — 3D EXPLORER</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08131f;color:#fff;font-family:Inter,Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:linear-gradient(145deg,#101f31eF,#142d42df);border:1px solid #d5b77966;border-radius:15px;padding:12px 15px;box-shadow:0 12px 34px #0007;backdrop-filter:blur(13px)}#top{position:fixed;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}#brand{font-weight:1000;letter-spacing:2px;font-size:16px;color:#f2d59a}#brand small{display:block;font-size:9px;letter-spacing:2.4px;color:#c4d2df;margin-top:4px}#floorInfo{font-size:12px;font-weight:800;text-align:right;color:#f6e6c4}#help{position:fixed;left:14px;bottom:14px;max-width:330px;font-size:11px;line-height:1.6;color:#dbe6ee}#prompt{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:none;background:#102338ed;border:1px solid #e8c987;border-radius:30px;padding:11px 18px;font-size:12px;font-weight:800;white-space:nowrap}#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff9;transform:translate(-50%,-50%);pointer-events:none}#toast{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);display:none;text-align:center;background:#102338ed;border:1px solid #e8c987;border-radius:16px;padding:17px 24px;font-weight:900;font-size:20px;box-shadow:0 12px 40px #0008}#toast small{display:block;font-size:11px;color:#c9d7e3;margin-top:6px;font-weight:500}#elevator{position:fixed;right:14px;top:90px;width:180px;display:none}#elevator b{display:block;color:#f2d59a;font-size:12px;margin-bottom:9px}#floors{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}button{background:#203a50;color:white;border:1px solid #ffffff38;border-radius:9px;padding:10px;font-weight:800;cursor:pointer}button:hover{background:#9c7840}#exit{display:block;width:100%;margin-top:8px;background:#73542d}#roomCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(340px,90vw);text-align:center}#roomCard h2{color:#f2d59a;margin:2px 0 8px}#roomCard p{font-size:12px;line-height:1.6;color:#d8e4ed}#roomCard button{margin:4px}#mobile{position:fixed;bottom:16px;right:14px;display:none;gap:6px}#mobile button{width:48px;height:48px;font-size:18px;touch-action:none}@media(max-width:700px){#help{font-size:9px;max-width:210px}#elevator{top:82px;width:125px}#floors{grid-template-columns:repeat(2,1fr)}#floors button{padding:8px;font-size:10px}#mobile{display:flex;flex-wrap:wrap;width:160px;justify-content:flex-end}#mobile button{width:42px;height:42px}}
+</style></head><body><div id="game"></div>
+<div id="top"><div class="panel"><div id="brand">HILTON HOTEL <small>3D GRAND HOTEL EXPERIENCE</small></div></div><div class="panel" id="floorInfo">1-QAVAT · LOBBY</div></div>
+<div id="help" class="panel">WASD — yurish · Sichqoncha — qarash · E — eshikni ochish / lift<br>Lift yonida E bosing va qavatni tanlang. Xonaga kirish uchun eshikka yaqinlashing.</div><div id="cross"></div><div id="prompt">E — OCHISH</div><div id="toast"></div>
+<div id="elevator" class="panel"><b>QAVATNI TANLANG</b><div id="floors"></div><button id="exit">LIFTNI YOPISH</button></div>
+<div id="roomCard" class="panel"><h2 id="roomTitle">DELUXE ROOM</h2><p id="roomDesc">Mehmonxona xonasi</p><button id="leaveRoom">YO‘LAKKA QAYTISH</button></div>
+<div id="mobile"><button data-m="forward">▲</button><button data-m="left">◀</button><button data-m="back">▼</button><button data-m="right">▶</button></div>
+<script>
+(()=>{const host=document.getElementById('game');let started=false;const boot=()=>{if(started||!window.THREE)return;started=true;const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x8da8b7);scene.fog=new T.Fog(0x8da8b7,42,155);
+const camera=new T.PerspectiveCamera(74,innerWidth/innerHeight,.08,220);camera.rotation.order='YXZ';
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+scene.add(new T.HemisphereLight(0xe8f4ff,0x453a2c,1.55));const sun=new T.DirectionalLight(0xffe6bd,2.0);sun.position.set(-22,42,24);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.72,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const gold=mat(0xc6a66a,.28,.7),cream=mat(0xe7dfcf),wall=mat(0xe1ded5),wood=mat(0x68452e,.45),darkWood=mat(0x30231c,.35),carpet=mat(0x5d2634,.96),marble=mat(0xb8b9b5,.22,.18),glass=new T.MeshPhysicalMaterial({color:0x9bbbc9,roughness:.12,metalness:.18,transparent:true,opacity:.38}),black=mat(0x171c22,.3,.4);
+function box(parent,x,y,z,w,h,d,m,shadow=true){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,r1,r2,h,m){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function textSign(parent,label,x,y,z,scale=1){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#17283a';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#c6a66a';ctx.lineWidth=7;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#f4dba8';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText(label,256,80);const tex=new T.CanvasTexture(c);const o=new T.Mesh(new T.PlaneGeometry(4*scale,1*scale),new T.MeshBasicMaterial({map:tex,transparent:true}));o.position.set(x,y,z);parent.add(o);return o}
+const hotel=new T.Group();scene.add(hotel);
+// Exterior podium and tower: eight accessible guest floors.
+box(hotel,0,1.4,0,25,2.8,21,marble);box(hotel,0,20.5,0,23,35,19,cream);box(hotel,0,2.95,0,25.5,.35,21.5,gold);
+for(let f=0;f<8;f++){const y=4.3+f*4.25;box(hotel,0,y,9.57,22,3.8,.12,wall);for(let x=-9.7;x<=9.8;x+=3.25){box(hotel,x,y,9.66,2.05,2.35,.12,glass);box(hotel,x,y-1.28,9.75,2.15,.08,.18,gold)}}
+for(let x=-10;x<=10;x+=2.5){box(hotel,x,2.1,10.58,1.25,2.15,.16,glass)}
+box(hotel,0,3.25,10.72,5.5,.22,.25,gold);textSign(hotel,'HILTON',0,4.15,10.84,1.05);
+box(hotel,0,38.2,0,24,.8,20,marble);for(let x=-10;x<=10;x+=2)box(hotel,x,38.8,0,.12,.35,18,gold);
+for(let x of [-12.7,12.7])for(let z of [-10.5,10.5])box(hotel,x,19,z,.3,38,.3,gold);
+// Interior floors, corridors, room shells and interactive animated doors.
+const floors=[],doors=[],roomMeshes=[],liftZone={x:0,z:-5.7};const floorY=f=>1+f*4.25;
+const doorMat=mat(0x573821,.36),doorTrim=mat(0xc9a96c,.25,.65);
+function addRoom(f,side,index){const y=floorY(f),z=side===0?5.9:-5.9,x=-7.2+index*4.8;const g=new T.Group();g.position.set(x,y,z);hotel.add(g);
+const frontZ=side===0? -3.65:3.65; // room interior extends outward from corridor
+box(g,0,1.55,side===0?2.6:-2.6,4.5,3.1,5.0,wall);
+box(g,0,.06,side===0?2.6:-2.6,4.5,.12,5.0,carpet);
+box(g,0,3.12,side===0?2.6:-2.6,4.5,.16,cream);
+const d=new T.Group();d.position.set(-1.55,0,frontZ);g.add(d);const panel=box(d,.48,1.2,0,.96,2.4,.14,doorMat);box(d,.48,1.2,side===0?.1:-.1,.08,2.45,.09,doorTrim);const knob=cylinder(d,.82,1.18,.12,.07,.07,.09,gold);knob.rotation.z=Math.PI/2;doors.push({group:d,angle:0,open:false,room:f+'-'+side+'-'+index,hinge:side===0?1:-1,base:d.rotation.y,roomGroup:g,frontZ,x,y,side,index});
+const roomCenterZ=side===0?4.7:-4.7;const insideZ=side===0?7.1:-7.1;
+box(g,0,.22,insideZ,4.5,.22,5.0,wood);
+ // King bed with layered duvet, pillows and headboard.
+box(g,0,.85,insideZ+(side===0?1.0:-1.0),2.45,.55,3.05,cream);box(g,0,1.18,insideZ+(side===0?1.0:-1.0),2.38,.18,2.85,mat(0xf2eee5));box(g,0,1.34,insideZ+(side===0?-.15:.15),2.3,.18,.65,mat(0x9cabb0));
+for(let px of [-.72,.72])box(g,px,1.48,insideZ+(side===0?-.15:.15),.85,.2,.52,mat(0xfaf7ef));
+box(g,0,1.4,insideZ+(side===0?2.52:-2.52),2.65,1.45,.16,darkWood);
+box(g,1.48,.55,insideZ, .62,1.05,.62,wood);box(g,1.48,1.12,insideZ,.7,.08,.7,gold);
+box(g,-1.45,.9,insideZ+(side===0?-1.8:1.8),.9,1.7,.1,black);
+const lamp=cylinder(g,-1.45,1.85,insideZ+(side===0?-1.8:1.8),.32,.12,.48,gold);const shade=new T.Mesh(new T.ConeGeometry(.36,.45,16),cream);shade.position.set(-1.45,2.27,insideZ+(side===0?-1.8:1.8));g.add(shade);
+box(g,0,1.3,side===0?9.2:-9.2,1.2,.85,.12,black);
+textSign(g,'ROOM '+(f*10+index+1),0,2.7,side===0?-.15:.15,.42);
+roomMeshes.push({f,side,index,g,door:doors[doors.length-1]});return g}
+for(let f=0;f<8;f++){const y=floorY(f),fg=new T.Group();fg.position.y=y;hotel.add(fg);floors.push(fg);
+box(fg,0,-.08,0,22,.18,20,carpet);box(fg,0,3.95,0,22,.16,20,cream);
+box(fg,0,1.9,-9.85,22,3.8,.22,wall);box(fg,0,1.9,9.85,22,3.8,.22,wall);
+for(let i=0;i<5;i++){const x=-9+i*4.5;box(fg,x,3.2,-9.7,2.4,.07,.22,gold);box(fg,x,3.2,9.7,2.4,.07,.22,gold)}
+for(let i=0;i<4;i++){addRoom(f,0,i);addRoom(f,1,i)}
+// Elevator doors and call panel at the rear end of the hall.
+box(fg,0,1.55,-8.8,2.5,3.1,.18,black);box(fg,-.62,1.55,-8.68,1.1,2.9,.1,marble);box(fg,.62,1.55,-8.68,1.1,2.9,.1,marble);box(fg,1.65,1.5,-8.55,.45,.8,.12,black);box(fg,1.65,1.52,-8.45,.15,.25,.08,gold);
+textSign(fg,'FLOOR '+(f+1),0,3.25,9.7,.45);
+}
+// Main lobby interior at ground level with reception, chandeliers and lounge.
+const lobby=new T.Group();hotel.add(lobby);box(lobby,0,-.12,0,24,.25,21,marble);box(lobby,0,5.3,0,24,.2,21,cream);
+for(let x of [-8,-4,4,8])for(let z of [-7,7]){cylinder(lobby,x,2.6,z,.22,.22,5.2,gold);cylinder(lobby,x,5.25,z,.6,.6,.12,gold)}
+box(lobby,0,1.2,-5.8,10,1.2,1.6,darkWood);box(lobby,0,1.85,-5.8,10,.15,1.6,gold);textSign(lobby,'RECEPTION',0,2.8,-5.0,.7);
+for(let x of [-5,5]){box(lobby,x,.65,2,3.2,.9,1.5,mat(0x344b55));box(lobby,x,.25,3.15,3.4,.35,1,wood);cylinder(lobby,x,3.8,0,.18,.18,1.6,gold);const light=new T.PointLight(0xffd99a,28,11);light.position.set(x,4.2,0);lobby.add(light)}
+for(let x of [-3,0,3]){const chandelier=new T.Group();cylinder(chandelier,x,4.5,0,.08,.08,1,gold);const bulb=new T.Mesh(new T.SphereGeometry(.35,16,12),new T.MeshBasicMaterial({color:0xffe0a1}));bulb.position.set(x,3.95,0);chandelier.add(bulb);const pl=new T.PointLight(0xffdba0,34,12);pl.position.set(x,4,0);chandelier.add(pl);lobby.add(chandelier)}
+// Hotel entrance doors.
+for(let x of [-1.2,1.2]){const p=box(lobby,x,1.5,10.15,2.25,3,.12,glass);box(lobby,x,1.5,10.25,.08,3,.06,gold)}
+// Lift cabin at each floor: door is visual, floor changes use a smooth camera transition.
+const liftMark=new T.Mesh(new T.RingGeometry(.75,1.0,32),new T.MeshBasicMaterial({color:0xe6c27f,side:T.DoubleSide}));liftMark.rotation.x=-Math.PI/2;liftMark.position.set(0,.04,-5.7);lobby.add(liftMark);
+const liftPanel=box(lobby,2.0,1.45,-5.7,.55,1.1,.15,black);box(lobby,2.0,1.65,-5.6,.18,.25,.08,gold);
+const sky=new T.Mesh(new T.PlaneGeometry(250,250),mat(0x7894a4,1));sky.rotation.x=-Math.PI/2;sky.position.y=-.3;scene.add(sky);
+// Landscape, driveway, fountain, ornamental trees outside.
+box(scene,0,-.48,18,80,.3,70,mat(0x64765b));box(scene,0,-.25,17,28,.12,17,mat(0x4b4d4d));
+const fountain=cylinder(scene,0,.12,24,3.3,3.3,.24,marble);cylinder(scene,0,.55,24,1.15,1.15,.7,gold);cylinder(scene,0,.95,24,.4,.4,.2,marble);
+for(let x of [-18,-14,14,18])for(let z of [13,22]){cylinder(scene,x,1.0,z,.2,.25,2,wood);const crown=new T.Mesh(new T.SphereGeometry(1.5,12,10),mat(0x39734b));crown.position.set(x,2.7,z);scene.add(crown)}
+// Player starts at the grand lobby entrance.
+let pos=new T.Vector3(0,1.7,7.7),yaw=0,pitch=0,currentFloor=0,activeRoom=null,inRoom=false,liftOpen=false,transition=null;const keys={};let pointer=false;
+function showToast(a,b=''){const el=document.getElementById('toast');el.innerHTML=a+(b?'<small>'+b+'</small>':'');el.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.style.display='none',1900)}
+function setFloor(f){if(f<0||f>7)return;liftOpen=false;document.getElementById('elevator').style.display='none';const old=pos.clone(),dest=new T.Vector3(0,floorY(f)+1.65,-5.7);transition={start:performance.now(),from:old,to:dest,duration:1250};currentFloor=f;inRoom=false;activeRoom=null;document.getElementById('roomCard').style.display='none';document.getElementById('floorInfo').textContent=(f+1)+'-QAVAT · '+(f===0?'LOBBY':'GUEST FLOOR');showToast((f+1)+'-QAVAT','Lift harakatlanmoqda...')}
+for(let f=0;f<8;f++){const b=document.createElement('button');b.textContent=(f+1)+'-QAVAT';b.onclick=()=>setFloor(f);document.getElementById('floors').appendChild(b)}
+document.getElementById('exit').onclick=()=>{liftOpen=false;document.getElementById('elevator').style.display='none'};
+function nearestDoor(){let best=null,dist=2.8;for(const d of doors){if(Math.floor(d.y/4.25)!==currentFloor)continue;const world=new T.Vector3(d.x,d.y,d.frontZ);const q=world.distanceTo(pos);if(q<dist){dist=q;best=d}}return best}
+function nearestLift(){const z=currentFloor===0?-5.7:-5.7+floorY(currentFloor);return Math.hypot(pos.x,pos.z-z)<2.5}
+function toggleDoor(d){d.open=!d.open;showToast(d.open?'ESHIK OCHILDI':'ESHIK YOPILDI','Xonaga kirish uchun oldinga yuring')}
+function enterRoom(d){activeRoom=d;inRoom=true;document.getElementById('roomTitle').textContent='DELUXE ROOM · '+(d.room.split('-')[0]*10+d.index+1);document.getElementById('roomDesc').textContent='Qavat '+(currentFloor+1)+' · King size bed · Premium interior · Shahar manzarasi';document.getElementById('roomCard').style.display='block';showToast('XONAGA XUSH KELIBSIZ','Interyerni tomosha qiling')}
+document.getElementById('leaveRoom').onclick=()=>{document.getElementById('roomCard').style.display='none';inRoom=false;activeRoom=null;pos.z=currentFloor===0?7.5:floorY(currentFloor)+7.5};
+function interact(){if(liftOpen)return;if(nearestLift()){liftOpen=true;document.getElementById('elevator').style.display='block';showToast('LIFT','Kerakli qavatni tanlang');return}const d=nearestDoor();if(d){if(!d.open)toggleDoor(d);else enterRoom(d);return}showToast('YAQINROQ KELING','Lift yoki xona eshigiga yaqinlashing')}
+function collision(p){if(Math.abs(p.x)>10.2||p.z>9.2||p.z< -9.2)return true;return false}
+function animate(now){const dt=Math.min((now-(animate.last||now))/1000,.035);animate.last=now;
+if(transition){const t=Math.min(1,(now-transition.start)/transition.duration),e=t*t*(3-2*t);pos.lerpVectors(transition.from,transition.to,e);if(t>=1){transition=null;showToast((currentFloor+1)+'-QAVATGA XUSH KELIBSIZ')}}
+if(!transition&&!liftOpen&&!inRoom){const fwd=(keys.w||keys.arrowup||keys.forward?1:0)-(keys.s||keys.arrowdown||keys.back?1:0),side=(keys.d||keys.right?1:0)-(keys.a||keys.left?1:0);const dir=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=dir.multiplyScalar(fwd*dt*4.3).add(right.multiplyScalar(side*dt*3.6));const next=pos.clone().add(move);if(!collision(next))pos.copy(next)}
+for(const d of doors){const target=d.open?d.hinge*Math.PI*.48:0;d.group.rotation.y+=(target-d.group.rotation.y)*(1-Math.exp(-dt*7))}
+camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
+const d=nearestDoor(),nearLift=nearestLift(),prompt=document.getElementById('prompt');if(!inRoom&&!liftOpen&&(d||nearLift)){prompt.style.display='block';prompt.textContent=nearLift?'E — LIFTNI CHAQIRISH':(d.open?'E — XONAGA KIRISH':'E — ESHIKNI OCHISH')}else prompt.style.display='none';
+renderer.render(scene,camera);requestAnimationFrame(animate)}
+renderer.domElement.addEventListener('click',()=>{if(!liftOpen&&!inRoom){renderer.domElement.requestPointerLock?.()}});
+document.addEventListener('pointerlockchange',()=>{pointer=document.pointerLockElement===renderer.domElement});
+document.addEventListener('mousemove',e=>{if(pointer){yaw-=e.movementX*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.0022))}});
+document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key==='Escape'){liftOpen=false;document.getElementById('elevator').style.display='none';document.exitPointerLock?.()}});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-m]').forEach(b=>{const k=b.dataset.m;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+showToast('HILTON HOTEL','3D mehmonxonaga xush kelibsiz — yurish uchun WASD');requestAnimationFrame(animate);
+};
+const load=document.createElement('script');load.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';load.onload=boot;load.onerror=()=>{document.getElementById('help').textContent='3D kutubxona yuklanmadi. Internet aloqasini tekshiring.'};document.head.appendChild(load);
+})();
+</script></body></html>
