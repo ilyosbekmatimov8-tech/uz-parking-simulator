@@ -47,14 +47,16 @@ try {
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,110,620);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1100);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe7f5ff,0x75634a,2.1));
-const sun=new THREE.DirectionalLight(0xffe5bd,2.4);sun.position.set(-70,110,55);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f5ff,0x75634a,1.65));
+scene.add(new THREE.AmbientLight(0xffffff,.22));
+const sun=new THREE.DirectionalLight(0xffe5bd,2.4);sun.position.set(-70,110,55);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const material=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const mats={road:material(0x343b40),stripe:material(0xf3e7c7),earth:material(0x9b8a68),grass:material(0x788957),rubber:material(0x141719),glass:new THREE.MeshStandardMaterial({color:0x294b5d,roughness:.2,metalness:.25}),chrome:material(0xb9c4c8,.25,.8),white:material(0xe6e8e6,.35,.2),black:material(0x111719)};
 function meshBox(parent,w,h,d,mat,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mats.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.14;ground.receiveShadow=true;scene.add(ground);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(18,1600),mats.road);road.rotation.x=-Math.PI/2;road.position.set(0,0,-650);road.receiveShadow=true;scene.add(road);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),new THREE.MeshStandardMaterial({color:0x788957,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.14;ground.receiveShadow=true;scene.add(ground);
+const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=512;asphaltCanvas.height=512;const ax=asphaltCanvas.getContext('2d');ax.fillStyle='#343a3e';ax.fillRect(0,0,512,512);for(let i=0;i<14500;i++){const v=35+Math.random()*35;ax.fillStyle='rgba('+v+','+v+','+v+',0.22)';const s=Math.random()*2.2;ax.fillRect(Math.random()*512,Math.random()*512,s,s)}const asphalt=new THREE.CanvasTexture(asphaltCanvas);asphalt.wrapS=asphalt.wrapT=THREE.RepeatWrapping;asphalt.repeat.set(2,90);asphalt.colorSpace=THREE.SRGBColorSpace;const roadMat=new THREE.MeshStandardMaterial({map:asphalt,color:0xaaaaaa,roughness:.96});
+const road=new THREE.Mesh(new THREE.PlaneGeometry(18,1600),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,0,-650);road.receiveShadow=true;scene.add(road);
 for(const x of [-8.9,8.9]){const edge=meshBox(scene,.2,.05,1600,mats.stripe,x,.04,-650)}
 for(let z=30;z>-1450;z-=18){meshBox(scene,.16,.035,8,mats.stripe,0,.05,z)}
 // Distant hills, roadside trees, small Uzbek-style buildings and fences
@@ -66,10 +68,15 @@ meshBox(truck,2.65,.72,6.2,material(0x8f2027,.4,.25),0,1.25,.2);
 meshBox(truck,2.45,2.4,2.45,material(0xd9dcda,.3,.2),0,2.65,1.35);
 meshBox(truck,2.5,.25,2.35,mats.chrome,0,3.95,1.35);
 meshBox(truck,2.2,1.05,.08,mats.glass,0,3.05,2.6);meshBox(truck,2.22,.9,.08,mats.glass,0,2.4,.1);
-meshBox(truck,2.12,.16,.42,mats.chrome,0,1.55,2.72);meshBox(truck,2.45,.27,.32,mats.black,0,1.18,2.8);
+meshBox(truck,2.12,.16,.42,mats.chrome,0,1.55,2.72);
+// Detailed front grille, bumper, mirrors and cabin trim
+meshBox(truck,1.05,.52,.055,material(0x20282b,.55,.45),0,2.05,2.755);for(let gy=0;gy<5;gy++)meshBox(truck,.94,.025,.025,mats.chrome,0,1.86+gy*.085,2.79);
+meshBox(truck,.62,.12,.04,mats.chrome,0,3.78,2.73);meshBox(truck,.08,.42,.08,mats.black,-.78,2.95,2.76);meshBox(truck,.08,.42,.08,mats.black,.78,2.95,2.76);
+for(const sx of [-1,1]){const arm=meshBox(truck,.12,.12,.65,mats.black,sx*1.36,3.05,1.9);arm.rotation.x=-.12;meshBox(truck,.16,.34,.12,mats.black,sx*1.5,3.13,1.62);meshBox(truck,.2,.24,.08,mats.glass,sx*1.5,3.15,1.55)}
+meshBox(truck,2.05,.06,.05,mats.black,0,3.98,2.67);meshBox(truck,2.45,.27,.32,mats.black,0,1.18,2.8);
 for(const x of [-1.25,1.25]){meshBox(truck,.2,.35,.38,material(0xffe5a0),x,1.95,2.7);meshBox(truck,.18,.2,.3,material(0xff3025),x,1.95,-2.85);meshBox(truck,.12,.9,.12,mats.chrome,x,2.8,2.65)}
 meshBox(truck,2.55,3.15,8.2,mats.white,0,3.05,-5.2);meshBox(truck,2.58,.15,8.25,mats.chrome,0,1.42,-5.2);meshBox(truck,2.58,.15,8.25,mats.chrome,0,4.65,-5.2);
-const wheels=[];function addWheel(parent,x,y,z,r=.59){const pivot=new THREE.Group();pivot.position.set(x,y,z);parent.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.38,20),mats.rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.46,r*.46,.4,16),mats.chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push(pivot);return pivot}
+const wheels=[];function addWheel(parent,x,y,z,r=.59){const pivot=new THREE.Group();pivot.position.set(x,y,z);parent.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.38,20),mats.rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.46,r*.46,.4,16),mats.chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);for(let k=0;k<8;k++){const spoke=meshBox(pivot,.045,r*.68,.055,mats.chrome,0,0,0);spoke.position.y=Math.cos(k*Math.PI/4)*r*.24;spoke.position.z=Math.sin(k*Math.PI/4)*r*.24;spoke.rotation.x=k*Math.PI/4}const cap=new THREE.Mesh(new THREE.SphereGeometry(r*.13,10,8),mats.chrome);cap.position.x=.22;pivot.add(cap);wheels.push(pivot);return pivot}
 for(const z of [-7.8,-3.1])for(const x of [-1.32,1.32])addWheel(truck,x,.72,z,.62);
 for(const z of [-1.8,2])for(const x of [-1.4,1.4])addWheel(truck,x,.72,z);
 truck.position.set(0,0,8);
@@ -92,7 +99,7 @@ function updateCamera(){let target,pos;if(cameraMode===0){target=new THREE.Vecto
 let previous=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;
 if(started){const gas=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown||keys.Space||touchBrake,left=keys.KeyA||keys.ArrowLeft||touchLeft,right=keys.KeyD||keys.ArrowRight||touchRight;
 if(gas&&fuel>0)speed=Math.min(34,speed+8.5*dt);else speed=Math.max(0,speed-1.8*dt);if(brake)speed=Math.max(0,speed-21*dt);if(fuel<=0)speed=Math.max(0,speed-7*dt);
-const turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.lerp(steer,turn,Math.min(1,dt*5));heading+=steer*speed*.0032*dt;truck.rotation.y=heading;
+const turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.lerp(steer,turn,Math.min(1,dt*5));heading+=steer*speed*.0032*dt;truck.rotation.y=heading;truck.rotation.z=THREE.MathUtils.lerp(truck.rotation.z,-steer*Math.min(speed/34,1)*.035,Math.min(1,dt*3));
 truck.position.x+=Math.sin(heading)*speed*dt*.48;truck.position.z-=Math.cos(heading)*speed*dt*.48;
 // Road-edge collision and recovery
 if(truck.position.x < -6.9 || truck.position.x > 6.9){truck.position.x=THREE.MathUtils.clamp(truck.position.x,-6.9,6.9);if(speed>3){damage=Math.min(100,damage+dt*9);speed=Math.max(0,speed-13*dt);toast('YO‘LDAN CHIQMANG!')}}
