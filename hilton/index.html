@@ -5,7 +5,7 @@
 .panel{background:linear-gradient(145deg,#101f31eF,#142d42df);border:1px solid #d5b77966;border-radius:15px;padding:12px 15px;box-shadow:0 12px 34px #0007;backdrop-filter:blur(13px)}#top{position:fixed;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}#brand{font-weight:1000;letter-spacing:2px;font-size:16px;color:#f2d59a}#brand small{display:block;font-size:9px;letter-spacing:2.4px;color:#c4d2df;margin-top:4px}#floorInfo{font-size:12px;font-weight:800;text-align:right;color:#f6e6c4}#help{position:fixed;left:14px;bottom:14px;max-width:330px;font-size:11px;line-height:1.6;color:#dbe6ee}#prompt{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:none;background:#102338ed;border:1px solid #e8c987;border-radius:30px;padding:11px 18px;font-size:12px;font-weight:800;white-space:nowrap}#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff9;transform:translate(-50%,-50%);pointer-events:none}#toast{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);display:none;text-align:center;background:#102338ed;border:1px solid #e8c987;border-radius:16px;padding:17px 24px;font-weight:900;font-size:20px;box-shadow:0 12px 40px #0008}#toast small{display:block;font-size:11px;color:#c9d7e3;margin-top:6px;font-weight:500}#elevator{position:fixed;right:14px;top:90px;width:180px;display:none}#elevator b{display:block;color:#f2d59a;font-size:12px;margin-bottom:9px}#floors{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}button{background:#203a50;color:white;border:1px solid #ffffff38;border-radius:9px;padding:10px;font-weight:800;cursor:pointer}button:hover{background:#9c7840}#exit{display:block;width:100%;margin-top:8px;background:#73542d}#roomCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(340px,90vw);text-align:center}#roomCard h2{color:#f2d59a;margin:2px 0 8px}#roomCard p{font-size:12px;line-height:1.6;color:#d8e4ed}#roomCard button{margin:4px}#mobile{position:fixed;bottom:16px;right:14px;display:none;gap:6px}#mobile button{width:48px;height:48px;font-size:18px;touch-action:none}@media(max-width:700px){#help{font-size:9px;max-width:210px}#elevator{top:82px;width:125px}#floors{grid-template-columns:repeat(2,1fr)}#floors button{padding:8px;font-size:10px}#mobile{display:flex;flex-wrap:wrap;width:160px;justify-content:flex-end}#mobile button{width:42px;height:42px}}
 </style></head><body><div id="game"></div>
 <div id="top"><div class="panel"><div id="brand">HILTON HOTEL <small>3D GRAND HOTEL EXPERIENCE</small></div></div><div class="panel" id="floorInfo">1-QAVAT · LOBBY</div></div>
-<div id="help" class="panel">WASD — yurish · Sichqoncha — qarash · E — eshik / lift<br>1-qavatdagi asosiy kirish eshigidan tashqariga chiqing. Xonaga kirish uchun eshikdan o‘ting.</div><div id="cross"></div><div id="prompt">E — OCHISH</div><div id="toast"></div>
+<div id="help" class="panel">WASD — yurish · Sichqoncha — qarash · E — eshik / lift<br>Lobbydan tashqariga chiqing, lift orqali qavat tanlang va xonaga eshikdan kiring.</div><div id="cross"></div><div id="prompt">E — OCHISH</div><div id="toast"></div>
 <div id="elevator" class="panel"><b>QAVATNI TANLANG</b><div id="floors"></div><button id="exit">LIFTNI YOPISH</button></div>
 <div id="roomCard" class="panel"><h2 id="roomTitle">DELUXE ROOM</h2><p id="roomDesc">Mehmonxona xonasi</p><button id="leaveRoom">YO‘LAKKA QAYTISH</button></div>
 <div id="mobile"><button data-m="forward">▲</button><button data-m="left">◀</button><button data-m="back">▼</button><button data-m="right">▶</button></div>
@@ -31,8 +31,13 @@ for(let x of [-12.7,12.7])for(let z of [-10.5,10.5])box(hotel,x,19,z,.3,38,.3,go
 const floors=[],doors=[],roomMeshes=[],liftZone={x:0,z:-5.7};const floorY=f=>1+f*4.25;
 const doorMat=mat(0x573821,.36),doorTrim=mat(0xc9a96c,.25,.65);
 function addRoom(f,side,index){const y=floorY(f),z=side===0?5.9:-5.9,x=-7.2+index*4.8;const g=new T.Group();g.position.set(x,y,z);hotel.add(g);
-const frontZ=side===0? -3.65:3.65; // room interior extends outward from corridor
-box(g,0,1.55,side===0?2.6:-2.6,4.5,3.1,5.0,wall);
+const frontZ=side===0? -2.6:2.6; // room interior extends outward from corridor
+// Corridor-facing partition with a real doorway opening.
+const entryZ=side===0?-2.6:2.6;
+box(g,-1.82,1.55,entryZ,.86,3.1,.16,wall);
+box(g,.72,1.55,entryZ,3.06,3.1,.16,wall);
+box(g,-1.10,2.98,entryZ,1.45,.24,.16,wall);
+
 box(g,0,.06,side===0?2.6:-2.6,4.5,.12,5.0,carpet);
 box(g,0,3.12,side===0?2.6:-2.6,4.5,.16,cream);
 const d=new T.Group();d.position.set(-1.55,0,frontZ);g.add(d);const panel=box(d,.48,1.2,0,.96,2.4,.14,doorMat);box(d,.48,1.2,side===0?.1:-.1,.08,2.45,.09,doorTrim);const knob=cylinder(d,.82,1.18,.12,.07,.07,.09,gold);knob.rotation.z=Math.PI/2;doors.push({group:d,angle:0,open:false,room:f+'-'+side+'-'+index,hinge:side===0?1:-1,base:d.rotation.y,roomGroup:g,frontZ,x:x-1.55,worldZ:z+frontZ,y,side,index});
@@ -72,10 +77,26 @@ for(let x of [-5,5]){box(lobby,x,.65,2,3.2,.9,1.5,mat(0x344b55));box(lobby,x,.25
 for(let x of [-3,0,3]){const chandelier=new T.Group();cylinder(chandelier,x,4.5,0,.08,.08,1,gold);const bulb=new T.Mesh(new T.SphereGeometry(.35,16,12),new T.MeshBasicMaterial({color:0xffe0a1}));bulb.position.set(x,3.95,0);chandelier.add(bulb);const pl=new T.PointLight(0xffdba0,34,12);pl.position.set(x,4,0);chandelier.add(pl);lobby.add(chandelier)}
 // Hotel entrance doors.
 for(let x of [-1.2,1.2]){const p=box(lobby,x,1.5,10.15,2.25,3,.12,glass);box(lobby,x,1.5,10.25,.08,3,.06,gold)}
+
+// Lobby finishing: reception backdrop, feature wall, concierge desks and seating tables.
+box(lobby,0,2.35,-7.05,13,4.3,.22,darkWood);
+for(let x=-5.5;x<=5.5;x+=1.1)box(lobby,x,2.35,-6.9,.035,3.8,.06,gold,false);
+box(lobby,0,4.55,-6.86,5.8,.08,.12,gold,false);
+for(let x of [-5,5]){cylinder(lobby,x,1.15,1.2,.42,.42,.18,gold);cylinder(lobby,x,1.27,1.2,.32,.32,.08,marble);for(let a=0;a<3;a++){const vase=cylinder(lobby,x+(a-1)*.13,1.55,1.2,.07,.04,.48,mat(0x53765b));}}
+for(let x of [-8,8]){box(lobby,x,.7,-1.2,2.8,1.1,1.1,mat(0x253b48));box(lobby,x,1.28,-1.2,2.9,.16,1.2,cream);box(lobby,x,.25,-.3,3,.25,.5,wood)}
+
 // Lift cabin at each floor: door is visual, floor changes use a smooth camera transition.
 const liftMark=new T.Mesh(new T.RingGeometry(.75,1.0,32),new T.MeshBasicMaterial({color:0xe6c27f,side:T.DoubleSide}));liftMark.rotation.x=-Math.PI/2;liftMark.position.set(0,.04,-5.7);lobby.add(liftMark);
 const liftPanel=box(lobby,2.0,1.45,-5.7,.55,1.1,.15,black);box(lobby,2.0,1.65,-5.6,.18,.25,.08,gold);
 const sky=new T.Mesh(new T.PlaneGeometry(250,250),mat(0x7894a4,1));sky.rotation.x=-Math.PI/2;sky.position.y=-.3;scene.add(sky);
+
+// Premium hotel details: entrance canopy, glass revolving-door impression,
+ // illuminated porte-cochere, facade fins and landscaped arrival.
+box(hotel,0,4.15,12.15,10,.32,4.2,gold);
+for(let x of [-4.5,-3,-1.5,0,1.5,3,4.5]) box(hotel,x,3.0,12.25,.10,2.8,.12,gold);
+for(let x of [-10.8,10.8]){box(hotel,x,20.5,9.82,.22,34,.28,gold);for(let y=5;y<37;y+=4.25)box(hotel,x,y,9.98,.32,.12,.18,gold)}
+for(let x of [-8,-6,6,8]){const planter=box(scene,x,.15,15,2.1,.42,1.1,mat(0x343d38));for(let k=0;k<3;k++){const shrub=new T.Mesh(new T.SphereGeometry(.55,12,10),mat(0x47734a));shrub.position.set(x+(k-1)*.48,.72,15);scene.add(shrub)}}
+
 // Landscape, driveway, fountain, ornamental trees outside.
 box(scene,0,-.48,18,80,.3,70,mat(0x64765b));box(scene,0,-.25,17,28,.12,17,mat(0x4b4d4d));
 const fountain=cylinder(scene,0,.12,24,3.3,3.3,.24,marble);cylinder(scene,0,.55,24,1.15,1.15,.7,gold);cylinder(scene,0,.95,24,.4,.4,.2,marble);
