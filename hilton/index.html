@@ -27,6 +27,63 @@ for(let x=-10;x<=10;x+=2.5){box(hotel,x,2.1,10.58,1.25,2.15,.16,glass)}
 box(hotel,0,3.25,10.72,5.5,.22,.25,gold);textSign(hotel,'HILTON',0,4.15,10.84,1.05);
 box(hotel,0,38.2,0,24,.8,20,marble);for(let x=-10;x<=10;x+=2)box(hotel,x,38.8,0,.12,.35,18,gold);
 for(let x of [-12.7,12.7])for(let z of [-10.5,10.5])box(hotel,x,19,z,.3,38,.3,gold);
+
+// ARCHITECTURAL EXTERIOR UPGRADE — premium glass-and-stone Hilton-inspired tower.
+const facadeStone=mat(0xb9b4a8,.62),facadeDark=mat(0x263b49,.32,.35),windowGlass=new T.MeshPhysicalMaterial({color:0x789cac,roughness:.1,metalness:.28,transparent:true,opacity:.62}),warmLight=new T.MeshBasicMaterial({color:0xffd99a});
+ // Main tower: elegant vertical pilasters and continuous floor bands.
+for(let x=-10.7;x<=10.71;x+=3.05){
+  box(hotel,x,20.5,9.72,.16,34.5,.22,facadeStone);
+  box(hotel,x,20.5,9.86,.055,34.2,.04,gold,false);
+}
+for(let f=0;f<8;f++){
+  const y=4.15+f*4.25;
+  box(hotel,0,y-1.83,9.83,22.8,.16,.42,facadeStone);
+  box(hotel,0,y+1.86,9.83,22.8,.12,.32,gold);
+  for(let x=-9.7;x<=9.7;x+=3.25){
+    box(hotel,x,y,9.79,2.18,2.52,.10,windowGlass,false);
+    box(hotel,x-1.12,y,9.91,.09,2.75,.12,gold,false);
+    box(hotel,x+1.12,y,9.91,.09,2.75,.12,gold,false);
+  }
+}
+ // Side elevations receive matching vertical windows, so the tower looks finished from every angle.
+for(let side of [-1,1]){
+  for(let f=0;f<8;f++){
+    const y=4.3+f*4.25;
+    for(let z=-7.5;z<=7.51;z+=3.75){
+      box(hotel,side*11.58,y,z, .12,2.45,2.25,windowGlass,false);
+      box(hotel,side*11.68,y,z-1.18,.12,2.65,.08,gold,false);
+      box(hotel,side*11.68,y,z+1.18,.12,2.65,.08,gold,false);
+    }
+  }
+  for(let z=-9;z<=9;z+=3)box(hotel,side*11.72,20.5,z,.18,35,.18,facadeStone);
+}
+ // Crown roof and a distinctive illuminated rooftop sign.
+box(hotel,0,38.9,0,25,.32,21.5,facadeDark);
+box(hotel,0,39.35,0,24,.48,20.5,gold);
+for(let x=-11;x<=11;x+=2.2)box(hotel,x,39.72,0,.07,.25,18,gold,false);
+textSign(hotel,'HILTON',0,40.15,10.82,1.35);
+ // Grand entrance: broad porte-cochere roof, stone columns and glass side wings.
+box(hotel,0,4.25,13.1,15,.42,6.2,facadeDark);
+box(hotel,0,4.49,13.1,15,.10,6.2,gold);
+for(let x of [-6.6,6.6]){box(hotel,x,2.15,14.8,.62,4.25,.62,facadeStone);box(hotel,x,4.34,14.8,.82,.16,.82,gold)}
+for(let x of [-5,-3.3,3.3,5])box(hotel,x,2.0,10.9,.10,3.7,.14,gold);
+box(hotel,-8,1.8,10.2,2.8,3.6,.18,windowGlass,false);
+box(hotel,8,1.8,10.2,2.8,3.6,.18,windowGlass,false);
+ // Raised entrance steps and stone landing.
+for(let i=0;i<4;i++)box(scene,0,.08+i*.10,10.8+i*.85,8+i*.8,.16,.85,facadeStone);
+ // Exterior lighting strips and warm lobby glow.
+for(let x=-10;x<=10;x+=5){
+  const glow=new T.PointLight(0xffd39a,5,8);glow.position.set(x,3.4,11.4);hotel.add(glow);
+}
+ // Premium arrival planters and low garden walls.
+for(let side of [-1,1]){
+  box(scene,side*9,.28,17,5,.55,1.35,facadeDark);
+  for(let k=0;k<5;k++){
+    const bush=new T.Mesh(new T.SphereGeometry(.55,12,10),mat(0x426b48));
+    bush.position.set(side*9+(k-2)*.8,.85,17);bush.castShadow=true;scene.add(bush);
+  }
+}
+
 // Interior floors, corridors, room shells and interactive animated doors.
 const floors=[],doors=[],roomMeshes=[],liftZone={x:0,z:-5.7};const floorY=f=>1+f*4.25;
 const doorMat=mat(0x573821,.36),doorTrim=mat(0xc9a96c,.25,.65);
