@@ -30,7 +30,7 @@ button{pointer-events:auto;border:1px solid #ffffff38;background:#132b3bdc;color
 <div id="help">W / ↑ gaz · S / ↓ tormoz · A D / ← → burilish · C kamera · F yoqilg‘i · Space tormoz</div>
 <div id="bottom"><div class="panel" id="speed"><strong id="speednum">0</strong><small>KM / SOAT</small></div><div class="panel" id="gear">N</div></div>
 <div id="controls"><button id="left">◀</button><button id="brake">Ⅱ</button><button id="right">▶</button></div>
-<div id="actions"><button id="camera">KAMERA C</button><button id="lights">FARALAR</button><button id="horn">SIGNAL</button></div><div id="toast"></div>
+<div id="actions"><button id="camera">KAMERA C</button><button id="vehicle">AVTO V</button><button id="lights">FARALAR</button><button id="horn">SIGNAL</button></div><div id="toast"></div>
 </div>
 <script type="module">
 let THREE;
@@ -97,13 +97,38 @@ const wheels=[],frontWheels=[];function addWheel(parent,x,y,z,r=.59){const pivot
 for(const z of [-7.8,-3.1])for(const x of [-1.32,1.32]){addWheel(truck,x,.72,z,.62);for(const sx of [-1,1]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.78,.095,8,24,Math.PI),mats.black);arch.rotation.y=Math.PI/2;arch.position.set(sx*1.39,.72,z);arch.castShadow=true;truck.add(arch)}}
 for(const z of [-1.8,2])for(const x of [-1.4,1.4]){const w=addWheel(truck,x,.72,z);if(z===2)frontWheels.push(w)}
 truck.position.set(0,0,8);
+
+// Playable BMW M5: press V to switch between the truck and the sports car.
+const bmw=new THREE.Group();scene.add(bmw);bmw.visible=false;
+const bmwBlue=material(0x123d91,.28,.72), bmwBlack=material(0x101316,.32,.55), bmwGlass=material(0x101d29,.16,.4), bmwChrome=material(0xb8c2cc,.22,.85), bmwLight=material(0xf4f4ed,.22,.2), bmwRed=material(0xe51c25,.25,.3);
+meshBox(bmw,2.02,.62,4.45,bmwBlue,0,.82,0);
+meshBox(bmw,1.82,.56,2.05,bmwBlue,0,1.35,-.05);
+meshBox(bmw,1.62,.62,1.9,bmwGlass,0,1.73,-.05);
+meshBox(bmw,1.7,.12,1.45,bmwBlue,0,1.98,-.02);
+meshBox(bmw,1.96,.2,.72,bmwBlue,0,1.03,-1.86);
+meshBox(bmw,1.96,.18,.68,bmwBlue,0,1.02,1.88);
+meshBox(bmw,.82,.38,.08,bmwBlack,0,.91,-2.25);
+for(const x of [-.22,.22])meshBox(bmw,.12,.3,.09,bmwChrome,x,.95,-2.3);
+for(const x of [-.78,.78]){meshBox(bmw,.34,.19,.08,bmwLight,x,1.13,-2.23);meshBox(bmw,.34,.17,.08,bmwRed,x,1.12,2.23);const mirror=meshBox(bmw,.22,.14,.3,bmwBlue,x*1.32,1.48,-.55);mirror.rotation.y=x*.15}
+meshBox(bmw,1.9,.12,.12,bmwBlack,0,.62,-2.25);meshBox(bmw,1.9,.1,.14,bmwBlack,0,.65,2.25);
+const bmwWheels=[];
+for(const z of [-1.42,1.42])for(const x of [-1.02,1.02]){
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.24,24),mats.rubber);tire.rotation.z=Math.PI/2;tire.position.set(x,.43,z);tire.castShadow=true;bmw.add(tire);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.255,20),bmwChrome);rim.rotation.z=Math.PI/2;rim.position.set(x,.43,z);bmw.add(rim);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.27,16),bmwBlack);hub.rotation.z=Math.PI/2;hub.position.set(x,.43,z);bmw.add(hub);
+ bmwWheels.push(tire);
+}
+const bmwBumper=meshBox(bmw,1.96,.22,.25,bmwBlack,0,.7,-2.24);
+const bmwDents=new THREE.Group();bmw.add(bmwDents);
+function switchVehicle(){const useCar=bmw.visible;bmw.visible=!useCar;truck.visible=useCar;toast(useCar?'YUK MASHINASI':'BMW M5 TANLANDI');}
+
 // Traffic vehicles
 const traffic=[];for(let i=0;i<9;i++){const g=new THREE.Group();const colors=[0xe9e9e5,0x2e6d9d,0xc49c38,0x8b2929,0x4b7356];if(i===0){const blue=material(0x123d91,.32,.72),black=material(0x101316,.35,.55),glass=material(0x101d29,.18,.35),chrome=material(0xb8c2cc,.25,.8),red=material(0xe51c25,.3,.35);meshBox(g,1.96,.62,4.35,blue,0,.92,0);meshBox(g,1.78,.5,1.72,blue,0,1.42,-.22);meshBox(g,1.58,.08,1.2,glass,0,1.72,-.22);meshBox(g,1.55,.07,1.12,glass,0,1.72,.83);meshBox(g,1.88,.18,.78,blue,0,1.12,-1.78);meshBox(g,1.9,.16,.72,blue,0,1.12,1.78);meshBox(g,.62,.36,.07,black,-.39,1.02,-2.2);meshBox(g,.62,.36,.07,black,.39,1.02,-2.2);meshBox(g,.23,.24,.08,chrome,-.15,1.12,-2.22);meshBox(g,.23,.24,.08,chrome,.15,1.12,-2.22);for(const x of [-.73,.73]){meshBox(g,.34,.18,.07,material(0xf4f4ed),x,1.2,-2.19);meshBox(g,.34,.17,.07,red,x,1.17,2.19);const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.22,20),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.25,.42,-1.35);g.add(wheel);const wheel2=wheel.clone();wheel2.position.z=1.35;g.add(wheel2);for(const z of [-1.35,1.35]){const rim=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.235,16),chrome);rim.rotation.z=Math.PI/2;rim.position.set(x*1.25,.42,z);g.add(rim)}}meshBox(g,1.45,.12,.16,black,0,.68,-2.18);meshBox(g,1.6,.09,.18,black,0,.72,2.18);g.userData.model='BMW M5';}else{meshBox(g,1.8,.8,3.5,material(colors[i%colors.length]),0,1,0);meshBox(g,1.55,.65,1.35,mats.glass,0,1.65,-.18);for(const z of [-1.1,1.1])for(const x of [-.95,.95]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,12),mats.rubber);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}}g.position.set((i%2?1:-1)*(3.6+Math.random()*1.2),0,-70-i*105);scene.add(g);traffic.push(g)}
 // Roadside lamp posts
 for(let z=15;z>-1250;z-=75)for(const s of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,6.5,7),mats.chrome);pole.position.set(s*10.5,3.25,z);scene.add(pole);meshBox(scene,1.6,.09,.09,mats.chrome,s*9.8,6.4,z);meshBox(scene,.55,.16,.42,material(0xffe5a8),s*9,6.3,z)}
-let speed=0,steer=0,heading=0,distance=0,damage=0,fuel=100,money=2450,cameraMode=0,lightsOn=false,started=false;\nconst dentGroup=new THREE.Group();truck.add(dentGroup);function showCollisionDamage(amount){damage=Math.min(100,damage+amount);const dentMat=new THREE.MeshStandardMaterial({color:0x303538,roughness:.95,metalness:.12});const dent=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),dentMat);dent.scale.set(.22+Math.random()*.28,.09+Math.random()*.13,.035);dent.position.set((Math.random()-.5)*1.65,1.25+Math.random()*.38,2.84);dent.rotation.z=(Math.random()-.5)*.6;dentGroup.add(dent);frontBumper.position.z=2.8-Math.min(.22,damage*.002);frontBumper.scale.x=Math.max(.78,1-damage*.002);frontBumper.rotation.x=-Math.min(.12,damage*.0012);const lamp=truck.children.find(o=>o.isMesh&&o.position.x>1.2&&o.position.y>1.8&&o.position.y<2.1);if(lamp&&damage>25)lamp.material=material(0x77705c,.9);document.getElementById('damage').textContent=Math.floor(damage)+'%';}
+let speed=0,steer=0,heading=0,distance=0,damage=0,fuel=100,money=2450,cameraMode=0,lightsOn=false,started=false;\nconst dentGroup=new THREE.Group();truck.add(dentGroup);function showCollisionDamage(amount){damage=Math.min(100,damage+amount);const dentMat=new THREE.MeshStandardMaterial({color:0x303538,roughness:.95,metalness:.12});const dent=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),dentMat);dent.scale.set(.22+Math.random()*.28,.09+Math.random()*.13,.035);dent.position.set((Math.random()-.5)*1.65,1.25+Math.random()*.38,2.84);dent.rotation.z=(Math.random()-.5)*.6;dentGroup.add(dent);if(bmw.visible){const carDent=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),dentMat);carDent.scale.set(.2+Math.random()*.2,.07,.035);carDent.position.set((Math.random()-.5)*1.5,.85+Math.random()*.25,-2.27);bmwDents.add(carDent);bmwBumper.position.z=-2.24+Math.min(.18,damage*.0015);bmwBumper.scale.x=Math.max(.8,1-damage*.0015)}frontBumper.position.z=2.8-Math.min(.22,damage*.002);frontBumper.scale.x=Math.max(.78,1-damage*.002);frontBumper.rotation.x=-Math.min(.12,damage*.0012);const lamp=truck.children.find(o=>o.isMesh&&o.position.x>1.2&&o.position.y>1.8&&o.position.y<2.1);if(lamp&&damage>25)lamp.material=material(0x77705c,.9);document.getElementById('damage').textContent=Math.floor(damage)+'%';}
 const keys={};let touchLeft=false,touchRight=false,touchBrake=false;
-addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyC')changeCamera();if(e.code==='KeyL')toggleLights();if(e.code==='KeyF')refuel()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyC')changeCamera();if(e.code==='KeyV')switchVehicle();if(e.code==='KeyL')toggleLights();if(e.code==='KeyF')refuel()});
 addEventListener('keyup',e=>keys[e.code]=false);
 function hold(id,setter){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();setter(true)});for(const ev of ['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,()=>setter(false))}
 hold('left',v=>touchLeft=v);hold('right',v=>touchRight=v);hold('brake',v=>touchBrake=v);
@@ -111,19 +136,19 @@ function toast(message){const el=document.getElementById('toast');el.textContent
 function changeCamera(){cameraMode=(cameraMode+1)%3;toast(['ORQA KAMERA','KABINA KAMERASI','OLD KAMERA'][cameraMode])}
 function toggleLights(){lightsOn=!lightsOn;document.getElementById('lights').classList.toggle('active',lightsOn);toast(lightsOn?'FARALAR YOQILDI':'FARALAR O‘CHDI')}
 function refuel(){if(speed>1){toast('YOQILG‘I QUYISH UCHUN TO‘XTANG');return}if(fuel>99){toast('BAK TO‘LA');return}if(money<250){toast('MABLAG‘ YETARLI EMAS');return}money-=250;fuel=100;document.getElementById('money').textContent='$'+money.toLocaleString('en-US');document.getElementById('fuel').textContent='100%';toast('BAK TO‘LDI · -$250')}
-document.getElementById('camera').onclick=changeCamera;document.getElementById('lights').onclick=toggleLights;document.getElementById('horn').onclick=()=>toast('📢 SIGNAL!');document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('YAXSHI YO‘L!')};
+document.getElementById('camera').onclick=changeCamera;document.getElementById('vehicle').onclick=switchVehicle;document.getElementById('lights').onclick=toggleLights;document.getElementById('horn').onclick=()=>toast('📢 SIGNAL!');document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('YAXSHI YO‘L!')};
 function updateCamera(){let target,pos;if(cameraMode===0){target=new THREE.Vector3(truck.position.x,2.2,truck.position.z-3);pos=new THREE.Vector3(truck.position.x+Math.sin(heading)*8,6.2,truck.position.z+Math.cos(heading)*13)}else if(cameraMode===1){target=new THREE.Vector3(truck.position.x,3,truck.position.z-12);pos=new THREE.Vector3(truck.position.x,3.25,truck.position.z+1.4)}else{target=new THREE.Vector3(truck.position.x,2,truck.position.z+9);pos=new THREE.Vector3(truck.position.x,4,truck.position.z+18)}camera.position.lerp(pos,.1);camera.lookAt(target)}
 let previous=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;
 if(started){const gas=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown||keys.Space||touchBrake,left=keys.KeyA||keys.ArrowLeft||touchLeft,right=keys.KeyD||keys.ArrowRight||touchRight;
 // Signed speed supports forward drive and controlled reverse. Steering follows a wheelbase-based turning model.
-if(gas&&fuel>0)speed=Math.min(25,speed+3.1*dt);
+const maxSpeed=bmw.visible?48:25;const acceleration=bmw.visible?6.2:3.1;if(gas&&fuel>0)speed=Math.min(maxSpeed,speed+acceleration*dt);
 else if(!brake)speed=THREE.MathUtils.damp(speed,0,0.16,dt);
 if(brake){if(speed>0)speed=Math.max(0,speed-18*dt);else speed=Math.max(-7,speed-4.2*dt)}
 if(fuel<=0&&speed>0)speed=Math.max(0,speed-6*dt);
 const turn=(right?1:0)-(left?1:0);
 steer=THREE.MathUtils.damp(steer,turn,4.2,dt);
-const speedRatio=Math.min(Math.abs(speed)/25,1);
-const steerAngle=steer*(.25-.15*speedRatio);
+const speedRatio=Math.min(Math.abs(speed)/(bmw.visible?48:25),1);
+const steerAngle=steer*(bmw.visible?.34:.25-(bmw.visible?0:.15*speedRatio));
 heading+=speed*Math.tan(steerAngle)/5.2*dt;
 truck.rotation.y=heading+Math.PI;
 truck.rotation.z=THREE.MathUtils.damp(truck.rotation.z,-steer*Math.min(Math.abs(speed)/34,1)*.025,4,dt);
@@ -131,9 +156,9 @@ truck.position.x+=Math.sin(heading)*speed*dt;
 truck.position.z-=Math.cos(heading)*speed*dt;
 // Road-edge collision and recovery
 if(truck.position.x < -6.9 || truck.position.x > 6.9){truck.position.x=THREE.MathUtils.clamp(truck.position.x,-6.9,6.9);if(speed>3){damage=Math.min(100,damage+dt*9);speed=Math.max(0,speed-13*dt);toast('YO‘LDAN CHIQMANG!')}}
-wheels.forEach(w=>{w.rotation.x-=speed*dt/0.62});frontWheels.forEach(w=>{w.rotation.y=steer*(.25-.15*speedRatio)});
+wheels.forEach(w=>{w.rotation.x-=speed*dt/0.62});frontWheels.forEach(w=>{w.rotation.y=steer*(.25-.15*speedRatio)});bmw.position.copy(truck.position);bmw.rotation.copy(truck.rotation);bmwWheels.forEach(w=>{w.rotation.x-=speed*dt/.39});
 fuel=Math.max(0,fuel-speed*dt*.006);distance+=Math.abs(speed)*dt*.018;
-document.getElementById('fuel').textContent=Math.ceil(fuel)+'%';document.getElementById('speednum').textContent=Math.round(speed*3.6);document.getElementById('gear').textContent=speed<-.2?'R':speed>.2?'D':'N';document.getElementById('distance').textContent=Math.max(0,320-Math.floor(distance))+' km';
+document.getElementById('fuel').textContent=Math.ceil(fuel)+'%';document.getElementById('speednum').textContent=Math.round(speed*3.6);document.getElementById('gear').textContent=speed<-.2?'R':speed>.2?(bmw.visible?'M':'D'):'N';document.getElementById('distance').textContent=Math.max(0,320-Math.floor(distance))+' km';
 traffic.forEach(g=>{g.position.z+=(speed*.48-3.1)*dt;if(g.position.z>truck.position.z+32){g.position.z=truck.position.z-500-Math.random()*200;g.position.x=(Math.random()<.5?-1:1)*(3.3+Math.random()*1.5);g.userData.hit=false}
 const dx=Math.abs(g.position.x-truck.position.x),dz=Math.abs(g.position.z-truck.position.z);
 if(dx<2.15&&dz<4.5&&!g.userData.hit){g.userData.hit=true;showCollisionDamage(12);speed*=.25;toast('TO‘QNASHUV! · KUZOV SHIKASTLANDI');setTimeout(()=>{g.position.z=truck.position.z-120-Math.random()*150;g.userData.hit=false},1300)}
