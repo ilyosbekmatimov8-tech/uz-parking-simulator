@@ -35,7 +35,7 @@ const frontZ=side===0? -3.65:3.65; // room interior extends outward from corrido
 box(g,0,1.55,side===0?2.6:-2.6,4.5,3.1,5.0,wall);
 box(g,0,.06,side===0?2.6:-2.6,4.5,.12,5.0,carpet);
 box(g,0,3.12,side===0?2.6:-2.6,4.5,.16,cream);
-const d=new T.Group();d.position.set(-1.55,0,frontZ);g.add(d);const panel=box(d,.48,1.2,0,.96,2.4,.14,doorMat);box(d,.48,1.2,side===0?.1:-.1,.08,2.45,.09,doorTrim);const knob=cylinder(d,.82,1.18,.12,.07,.07,.09,gold);knob.rotation.z=Math.PI/2;doors.push({group:d,angle:0,open:false,room:f+'-'+side+'-'+index,hinge:side===0?1:-1,base:d.rotation.y,roomGroup:g,frontZ,x,y,side,index});
+const d=new T.Group();d.position.set(-1.55,0,frontZ);g.add(d);const panel=box(d,.48,1.2,0,.96,2.4,.14,doorMat);box(d,.48,1.2,side===0?.1:-.1,.08,2.45,.09,doorTrim);const knob=cylinder(d,.82,1.18,.12,.07,.07,.09,gold);knob.rotation.z=Math.PI/2;doors.push({group:d,angle:0,open:false,room:f+'-'+side+'-'+index,hinge:side===0?1:-1,base:d.rotation.y,roomGroup:g,frontZ,x:x-1.55,worldZ:z+frontZ,y,side,index});
 const roomCenterZ=side===0?4.7:-4.7;const insideZ=side===0?7.1:-7.1;
 box(g,0,.22,insideZ,4.5,.22,5.0,wood);
  // King bed with layered duvet, pillows and headboard.
@@ -79,8 +79,8 @@ function showToast(a,b=''){const el=document.getElementById('toast');el.innerHTM
 function setFloor(f){if(f<0||f>7)return;liftOpen=false;document.getElementById('elevator').style.display='none';const old=pos.clone(),dest=new T.Vector3(0,floorY(f)+1.65,-5.7);transition={start:performance.now(),from:old,to:dest,duration:1250};currentFloor=f;inRoom=false;activeRoom=null;document.getElementById('roomCard').style.display='none';document.getElementById('floorInfo').textContent=(f+1)+'-QAVAT · '+(f===0?'LOBBY':'GUEST FLOOR');showToast((f+1)+'-QAVAT','Lift harakatlanmoqda...')}
 for(let f=0;f<8;f++){const b=document.createElement('button');b.textContent=(f+1)+'-QAVAT';b.onclick=()=>setFloor(f);document.getElementById('floors').appendChild(b)}
 document.getElementById('exit').onclick=()=>{liftOpen=false;document.getElementById('elevator').style.display='none'};
-function nearestDoor(){let best=null,dist=2.8;for(const d of doors){if(Math.floor(d.y/4.25)!==currentFloor)continue;const world=new T.Vector3(d.x,d.y,d.frontZ);const q=world.distanceTo(pos);if(q<dist){dist=q;best=d}}return best}
-function nearestLift(){const z=currentFloor===0?-5.7:-5.7+floorY(currentFloor);return Math.hypot(pos.x,pos.z-z)<2.5}
+function nearestDoor(){let best=null,dist=2.8;for(const d of doors){if(Math.floor(d.y/4.25)!==currentFloor)continue;const world=new T.Vector3(d.x,d.y,d.worldZ);const q=world.distanceTo(pos);if(q<dist){dist=q;best=d}}return best}
+function nearestLift(){const z=currentFloor===0?-5.7:-8.55;return Math.hypot(pos.x-1.65,pos.z-z)<2.6}
 function toggleDoor(d){d.open=!d.open;showToast(d.open?'ESHIK OCHILDI':'ESHIK YOPILDI','Xonaga kirish uchun oldinga yuring')}
 function enterRoom(d){activeRoom=d;inRoom=true;document.getElementById('roomTitle').textContent='DELUXE ROOM · '+(d.room.split('-')[0]*10+d.index+1);document.getElementById('roomDesc').textContent='Qavat '+(currentFloor+1)+' · King size bed · Premium interior · Shahar manzarasi';document.getElementById('roomCard').style.display='block';showToast('XONAGA XUSH KELIBSIZ','Interyerni tomosha qiling')}
 document.getElementById('leaveRoom').onclick=()=>{document.getElementById('roomCard').style.display='none';inRoom=false;activeRoom=null;pos.z=currentFloor===0?7.5:floorY(currentFloor)+7.5};
