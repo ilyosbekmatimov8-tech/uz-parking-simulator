@@ -83,7 +83,7 @@ function makeShop(x,z,w,d,style){
  const ctx=signCanvas.getContext('2d');ctx.fillStyle='#102638';ctx.fillRect(0,0,512,128);
  ctx.fillStyle=['#ffdc62','#75e2ff','#ff9ecb','#a6f58d'][style%4];ctx.fillRect(0,0,13,128);
  ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(['MARKET','COFFEE','AUTO SHOP','SUPERMARKET'][style%4],270,65);
+ ctx.fillText(['OZIQ-OVQAT','KOFEXONA','AVTO EHTIYOT QISMLARI','SUPERMARKET'][style%4],270,65);
  const signTex=new T.CanvasTexture(signCanvas);signTex.encoding=T.sRGBEncoding;
  const signMat=new T.MeshBasicMaterial({map:signTex,side:T.DoubleSide});
  const sign=new T.Mesh(new T.PlaneGeometry(w*.91,.72),signMat);sign.position.set(0,4.08,front+.18);g.add(sign);
@@ -260,6 +260,49 @@ function makeBillboard(x,z,rot,label,sub){
 makeBillboard(-25,-11.5,0,'TOSHKENT','XUSH KELIBSIZ');
 makeBillboard(115,11.5,Math.PI,'AVTO CITY','EHTIYOT BO‘LING');
 makeBillboard(11.5,-95,Math.PI/2,'UZBEKISTAN','YO‘LLAR HAMMA UCHUN');
+makeBillboard(35,11.5,Math.PI,'AMIR TEMUR','MARKAZIY KO‘CHA');
+makeBillboard(-95,-11.5,0,'CHILONZOR','TOSHKENT SHAHRI');
+makeBillboard(11.5,155,Math.PI/2,'CHORSU','BOZOR TOMON');
+makeBillboard(-11.5,-155,-Math.PI/2,'MUSTAQILLIK','XAVFSIZ YO‘L');
+// Toshkent markaziy xiyoboni: past yashil ajratgich, gulzorlar va ko‘k-oq yo‘l ustunchalari.
+const boulevardGreen=mat(0x367d43,.95),boulevardStone=mat(0xd8d2bd,.88),boulevardFlower=[mat(0xe64d76,.65),mat(0xffd34d,.65),mat(0xffffff,.65)];
+for(let z=-205;z<=205;z+=1){
+ if(Math.abs(z%60)<9)continue;
+ box(scene,0,.16,z,1.18,.28,.96,boulevardStone);
+ box(scene,0,.32,z, .88,.16,.82,boulevardGreen);
+ if(z%12===0){
+  for(const side of [-1,1]){
+   const shrub=new T.Mesh(new T.SphereGeometry(.48,8,6),treeMats[(Math.abs(z/12)+1)%treeMats.length]);
+   shrub.scale.set(1,.62,1);shrub.position.set(side*.12,.72,z);scene.add(shrub);
+  }
+  const flower=new T.Mesh(new T.SphereGeometry(.12,7,6),boulevardFlower[(Math.abs(z/12))%boulevardFlower.length]);
+  flower.position.set(0,.88,z);scene.add(flower);
+ }
+}
+// Toshkent teleminorasi silueti — uzoqdan ko‘rinadigan shahar mo‘ljali.
+function makeTashkentTower(x,z){
+ const g=new T.Group(),steel=mat(0xb9c5c9,.35,.78),blue=mat(0x3c718d,.28,.55),whiteMat=mat(0xe7e8df,.55,.2);
+ const shaft=new T.Mesh(new T.CylinderGeometry(1.15,2.25,31,12),steel);shaft.position.y=15.5;g.add(shaft);
+ const base=new T.Mesh(new T.CylinderGeometry(5.8,7.5,3.2,12),whiteMat);base.position.y=1.6;g.add(base);
+ for(let y of [9,18,25]){const ring=new T.Mesh(new T.CylinderGeometry(y===18?3.2:2.2,y===18?3.2:2.2,.8,12),blue);ring.position.y=y;g.add(ring)}
+ const deck=new T.Mesh(new T.CylinderGeometry(3.5,2.6,4.2,12),blue);deck.position.y=24;g.add(deck);
+ const tip=new T.Mesh(new T.ConeGeometry(.8,13,10),steel);tip.position.y=33;g.add(tip);
+ for(let a=0;a<4;a++){const leg=new T.Mesh(new T.CylinderGeometry(.18,.28,18,7),steel);leg.position.set(Math.cos(a*Math.PI/2)*4,9,Math.sin(a*Math.PI/2)*4);leg.rotation.z=Math.cos(a*Math.PI/2)*.18;leg.rotation.x=-Math.sin(a*Math.PI/2)*.18;g.add(leg)}
+ g.position.set(x,0,z);scene.add(g);
+}
+makeTashkentTower(190,185);
+// Chorsu bozoriga xos moviy gumbazli bino.
+function makeChorsuDome(x,z){
+ const g=new T.Group(),wall=mat(0xe5c99a,.82),tile=mat(0x167b9b,.3,.38),trim=mat(0xf1dfb8,.7);
+ const base=new T.Mesh(new T.CylinderGeometry(13,15,7,16),wall);base.position.y=3.5;g.add(base);
+ const roof=new T.Mesh(new T.SphereGeometry(13,20,12,0,Math.PI*2,0,Math.PI/2),tile);roof.position.y=7;roof.scale.y=.9;g.add(roof);
+ const finial=new T.Mesh(new T.ConeGeometry(1.1,3.8,10),trim);finial.position.y=19;g.add(finial);
+ for(let a=0;a<16;a++){const angle=a*Math.PI/8;const rib=new T.Mesh(new T.BoxGeometry(.16,8,.16),trim);rib.position.set(Math.cos(angle)*9.1,12,Math.sin(angle)*9.1);rib.rotation.z=-Math.cos(angle)*.62;rib.rotation.x=Math.sin(angle)*.62;g.add(rib)}
+ for(let a=0;a<8;a++){const angle=a*Math.PI/4;const door=new T.Mesh(new T.BoxGeometry(1.9,3,.16),glass);door.position.set(Math.cos(angle)*13.05,2.2,Math.sin(angle)*13.05);door.rotation.y=-angle;g.add(door)}
+ g.position.set(x,0,z);scene.add(g);
+}
+makeChorsuDome(-185,-185);
+
 
 // Simple car model with headlights, glass, wheels
 const colors=[0x087fd1,0x263b55,0xc51f43,0xffa900,0x20252b],names=['Cobalt','Gentra','Malibu','Sport','BMW M5'];
